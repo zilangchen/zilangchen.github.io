@@ -78,18 +78,42 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
 
   <section class="research-section engineering-section" aria-labelledby="engineering-title">
     <div class="research-section-heading"><div><span class="section-index" aria-hidden="true">02</span><h2 id="engineering-title">Building Robotic Systems</h2></div><span>From sensing to working prototypes</span></div>
+    <article id="stratapose" aria-labelledby="stratapose-title">
+      <a class="stratapose-card" href="https://zilangchen.github.io/stratapose/" aria-labelledby="stratapose-title stratapose-link">
+        <figure class="stratapose-photo">
+          <img src="{{ '/images/home/stratapose-robot4.webp' | relative_url }}" width="1024" height="768" alt="Robot 4 holds an AprilTag-marked cube over the blue goal platform." loading="lazy" decoding="async">
+          <figcaption>Robot 4 at the goal platform</figcaption>
+        </figure>
+        <div class="stratapose-copy">
+          <p class="stratapose-credit">MEAM 5200 · Team 5</p>
+          <h3 id="stratapose-title">StrataPose</h3>
+          <p class="stratapose-description">A wrist camera guides a Franka Panda to each tagged block. Replay a real placement to see when the fingers open.</p>
+          <div class="stratapose-measure">
+            <div><span class="stratapose-delay">23.93 <small>s</small></span><span class="stratapose-measure-label">Open request to finger motion</span></div>
+            <img src="{{ '/images/home/stratapose-finger-spacing.png' | relative_url }}" width="128" height="48" alt="Finger spacing stayed level, then rose sharply." loading="lazy" decoding="async">
+          </div>
+          <span class="stratapose-link" id="stratapose-link">Explore project <span aria-hidden="true">↗</span></span>
+        </div>
+      </a>
+    </article>
     <div class="engineering-grid">
       <article>
-        <a href="{{ '/portfolio/climbing-hand-exo' | relative_url }}"><img src="{{ '/images/home/hand-exoskeleton.webp' | relative_url }}" alt="Climbing-assistance hand exoskeleton prototype" width="640" height="480" loading="lazy" decoding="async"><h3>Climbing-Assisted Hand Exoskeleton <span aria-hidden="true">↗</span></h3></a>
-        <p>Pressure sensing, Arduino control, and prototype integration.</p>
+        <a class="engineering-card" href="{{ '/portfolio/climbing-hand-exo' | relative_url }}" aria-labelledby="exo-card-title">
+          <div class="engineering-visual"><img src="{{ '/images/portfolio/climb-exo/main.jpg' | relative_url }}" alt="A hand exoskeleton gripping a bar, with its linkages and actuator visible." width="1080" height="1058" loading="lazy" decoding="async"></div>
+          <div class="engineering-copy"><h3 id="exo-card-title">Climbing-Assisted Hand Exoskeleton <span aria-hidden="true">↗</span></h3><p>Pressure sensing, Arduino control, and prototype integration.</p></div>
+        </a>
       </article>
       <article>
-        <a href="{{ '/portfolio/ball-picking-robot' | relative_url }}"><img src="{{ '/images/home/ball-robot.webp' | relative_url }}" alt="Mecanum-wheel ball-collecting robot" width="640" height="480" loading="lazy" decoding="async"><h3>Ball-Collecting Robot <span aria-hidden="true">↗</span></h3></a>
-        <p>STM32 motor control, PID tuning, and team leadership. Second in the course competition.</p>
+        <a class="engineering-card" href="{{ '/portfolio/ball-picking-robot' | relative_url }}" aria-labelledby="ball-card-title">
+          <div class="engineering-visual engineering-visual--cad"><img src="{{ '/images/home/ball-robot.webp' | relative_url }}" alt="CAD model of the ball collector, showing its frame and mecanum wheels." width="640" height="480" loading="lazy" decoding="async"></div>
+          <div class="engineering-copy"><h3 id="ball-card-title">Ball-Collecting Robot <span aria-hidden="true">↗</span></h3><p>STM32 motor control, PID tuning, and team leadership. Second in the course competition.</p></div>
+        </a>
       </article>
       <article>
-        <a href="{{ '/portfolio/angkor-bloom' | relative_url }}"><img src="{{ '/images/home/robocon.webp' | relative_url }}" alt="Two SCUT robots developed for ROBOCON 2023" width="640" height="480" loading="lazy" decoding="async"><h3>ROBOCON 2023 <span aria-hidden="true">↗</span></h3></a>
-        <p>Robot fabrication and mechanism assembly. National Third Prize with the SCUT team.</p>
+        <a class="engineering-card" href="{{ '/portfolio/angkor-bloom' | relative_url }}" aria-labelledby="robocon-card-title">
+          <div class="engineering-visual"><img src="{{ '/images/home/robocon.webp' | relative_url }}" alt="Two SCUT competition robots with their front mechanisms facing the camera." width="640" height="480" loading="lazy" decoding="async"></div>
+          <div class="engineering-copy"><h3 id="robocon-card-title">ROBOCON 2023 <span aria-hidden="true">↗</span></h3><p>Robot fabrication and mechanism assembly. National Third Prize with the SCUT team.</p></div>
+        </a>
       </article>
     </div>
   </section>

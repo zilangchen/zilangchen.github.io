@@ -436,3 +436,10 @@
 - Validation: Production make check passed all five site suites and six privacy regression tests. JavaScript syntax and scoped whitespace checks passed. Actual private-source reimport preserved all 136 IDs and produced byte-identical assignments. Browser verified year filtering, map popup city labels, lightbox opening, and same-city cluster expansion. Independent review identified one silent-deletion edge case, then verified its fix and regression tests.
 - Publication/evidence: Continuing the authorized live-site corrections; scoped release and online verification are recorded privately under Robotics/website_review_2026-10-17/city-privacy/. Local preview configuration restored. Unrelated format_images.py, retired Galaxy files and caches are untouched.
 - Limit: Old public commits and previously downloaded copies may still contain original coordinates; no Git history rewrite is included or authorized.
+
+
+### 2026-12-01 18:30 EST | StrataPose on the personal homepage
+- Request: Feature StrataPose with an actual Robot 4 image and a single link to the public project site. The owner reviewed the desktop and mobile sample and approved the robotics-section refinement.
+- Changes: Added the Robot 4 card to `_pages/about.md` and refined the three existing engineering cards, preserving their project links and descriptions. The photograph shows the first block held over the blue goal platform. The small plot uses the public trial’s 267 finger-spacing measurements. The first open request preceded measured finger motion by 23.926915 s.
+- Validation: `make check` passed all homepage, site and media checks and six location tests. `git diff --check` passed. In Chrome at 320, 390, 768 and 1440 px the section had no horizontal overflow. Four keyboard and four touch activations opened the correct destinations. The light and dark captions exceeded 4.5:1 contrast and reduced motion suppressed the photo zoom.
+- Review: Independently checked the photograph against its published source, recomputed the delay from the CSV, and verified the card styles are confined to the homepage. Delivered as a local preview on the task branch.

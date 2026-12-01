@@ -257,6 +257,12 @@ end
 ["climbing-hand-exo", "ball-picking-robot", "angkor-bloom"].each do |slug|
   assert(home.include?(%{href="/portfolio/#{slug}"}), "missing engineering project: #{slug}")
 end
+robotics = home[/<section\b[^>]*aria-labelledby="engineering-title".*?<\/section>/m]
+feature = robotics && robotics[/<article id="stratapose".*?<\/article>/m]
+assert(feature && feature.scan(/<a\b/).length == 1 && feature.include?('href="https://zilangchen.github.io/stratapose/"'),
+       "the StrataPose card must link directly to the project website")
+assert(feature.include?('/images/home/stratapose-robot4.webp') && robotics.index(feature) < robotics.index('class="engineering-grid"'),
+       "Robot 4 footage must lead the robotics projects")
 assert(home.scan('class="profile-publication"').length == 2, "expected two recent publications")
 outputs = ["Zero-Shot Deformation Reconstruction for Soft Robots Using a Flexible Sensor Array and Cage-Based 3D Gaussian Modeling", "Wine Quality Prediction with Ensemble Trees"].map { |title| home.index(title) }
 assert(outputs.all? && outputs == outputs.sort, "publications must be newest first")
