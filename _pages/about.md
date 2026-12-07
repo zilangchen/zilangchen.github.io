@@ -87,7 +87,7 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
         <div class="stratapose-copy">
           <p class="stratapose-credit">MEAM 5200 · Team 5</p>
           <h3 id="stratapose-title">StrataPose</h3>
-          <p class="stratapose-description">A wrist camera guides a Franka Panda to each tagged block. Replay a real placement to see when the fingers open.</p>
+          <p class="stratapose-description">I designed and implemented the block-stacking system for a Franka Panda, from wrist-camera localization to grasp and placement control. I ran the Gazebo simulations, aligned the robot to the target platform, and used camera footage and gripper readings to trace delays on the real arm.</p>
           <div class="stratapose-measure">
             <div><span class="stratapose-delay">23.93 <small>s</small></span><span class="stratapose-measure-label">Open request to finger motion</span></div>
             <img src="{{ '/images/home/stratapose-finger-spacing.png' | relative_url }}" width="128" height="48" alt="Finger spacing stayed level, then rose sharply." loading="lazy" decoding="async">

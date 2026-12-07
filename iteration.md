@@ -443,3 +443,8 @@
 - Changes: Added the Robot 4 card to `_pages/about.md` and refined the three existing engineering cards, preserving their project links and descriptions. The photograph shows the first block held over the blue goal platform. The small plot uses the public trial’s 267 finger-spacing measurements. The first open request preceded measured finger motion by 23.926915 s.
 - Validation: `make check` passed all homepage, site and media checks and six location tests. `git diff --check` passed. In Chrome at 320, 390, 768 and 1440 px the section had no horizontal overflow. Four keyboard and four touch activations opened the correct destinations. The light and dark captions exceeded 4.5:1 contrast and reduced motion suppressed the photo zoom.
 - Review: Independently checked the photograph against its published source, recomputed the delay from the CSV, and verified the card styles are confined to the homepage. Delivered as a local preview on the task branch.
+
+### 2026-12-06 19:08 EST | Homepage navigation and StrataPose attribution
+- Reused the reviewed StrataPose homepage card. Renamed the first navigation item to Overview and updated its existing active-page check.
+- Updated the homepage contribution in the owner's words about responsibility for block localization, grasp and placement control, Gazebo simulations, and alignment and diagnosis on the physical arm.
+- Production `make check` and `git diff --check` passed. The local browser showed the new label and contribution, the Robot 4 photograph, and the direct project link. The layout fit both desktop and 390 px mobile viewports. Local preview only.

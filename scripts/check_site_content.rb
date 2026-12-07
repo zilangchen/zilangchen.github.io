@@ -191,7 +191,7 @@ assert(navigation_positions == navigation_positions.sort,
        "primary navigation is not ordered as Portfolio, Publications, CV, Photography")
 
 active_navigation = {
-  home => /masthead__menu-item--lg persist is-active.*?aria-current="page".*?>Zilang Chen<\/a>/m,
+  home => /masthead__menu-item--lg persist is-active.*?aria-current="page".*?>Overview<\/a>/m,
   portfolio => /masthead__menu-item is-active.*?href="[^"]*\/portfolio\/" aria-current="page">Portfolio<\/a>/m,
   deformation_portfolio => /masthead__menu-item is-active.*?href="[^"]*\/portfolio\/" aria-current="location">Portfolio<\/a>/m,
   kv_cache_portfolio => /masthead__menu-item is-active.*?href="[^"]*\/portfolio\/" aria-current="location">Portfolio<\/a>/m,
