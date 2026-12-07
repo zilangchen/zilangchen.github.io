@@ -448,3 +448,6 @@
 - Reused the reviewed StrataPose homepage card. Renamed the first navigation item to Overview and updated its existing active-page check.
 - Updated the homepage contribution in the owner's words about responsibility for block localization, grasp and placement control, Gazebo simulations, and alignment and diagnosis on the physical arm.
 - Production `make check` and `git diff --check` passed. The local browser showed the new label and contribution, the Robot 4 photograph, and the direct project link. The layout fit both desktop and 390 px mobile viewports. Local preview only.
+
+### 2026-12-06 19:19 EST | Active navigation tab
+- Added a background to the current desktop navigation tab using the existing theme colors. Verified the rendered Overview tab in light and dark mode and opened the StrataPose section locally. Production `make check` passed.
