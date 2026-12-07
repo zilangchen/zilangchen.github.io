@@ -17,7 +17,7 @@ await mermaid.run({querySelector:'code.language-mermaid'});
 <!-- Keyboard and state support for masthead controls -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Own section navigation before the theme's legacy jQuery scroll handler.
+    /* Handle section links before the theme's legacy scroll handler. */
     document.addEventListener('click', function (event) {
         const link = event.target.closest('a[href^="#"]');
         if (!link || !link.hash || event.ctrlKey || event.metaKey || event.shiftKey) return;
