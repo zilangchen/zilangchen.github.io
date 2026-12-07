@@ -65,6 +65,10 @@ assert(home.include?(%{At #{grasp_lab}, I work on #{grasp_link_open}#{grasp_titl
 end
 assert(cv.scan(grasp_plain).length == 1, "the CV must retain its single project status line")
 grasp_detail = %r{<article id="overview" class="research-project">\s*<p class="research-eyebrow">#{Regexp.escape(grasp_lab)}</p>\s*<h1 class="project-status">#{Regexp.escape(grasp_title)}</h1>\s*<p>#{Regexp.escape(grasp_status)}</p>\s*</article>}
+grasp_main = grasp_page[%r{<main\b[^>]*>(.*?)</main>}m, 1]
+grasp_main_text = grasp_main && CGI.unescapeHTML(grasp_main.gsub(/<[^>]+>/, " ")).split.join(" ")
+assert(grasp_main_text == ["← Back to Portfolio", grasp_lab, grasp_title, grasp_status].join(" "),
+       "unexpected public text on the project status page")
 assert(grasp_page.match?(grasp_detail) && grasp_page.scan(/<h1\b/).length == 1 &&
        !grasp_page.match?(%r{<(?:img|picture|video|audio|source|iframe|object|embed)\b|http-equiv=["']refresh}i),
        "the detail page must contain only the project title, lab and status with no project media or redirects")
