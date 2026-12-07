@@ -12,7 +12,7 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
       <p class="research-eyebrow">Robotics · Sensing · Learning</p>
       <h1>Zilang Chen</h1>
       <p class="profile-affiliation">M.S.E. in Mechanical Engineering and Applied Mechanics<br>University of Pennsylvania</p>
-      <p>At Penn’s GRASP Lab, I work on a camera-based liquid-crystal fingertip and study how simulated tactile feedback can guide a robotic grasp. In earlier projects, I built robotic prototypes, collected sensor data to train and evaluate soft-robot reconstruction models, and studied how to reduce memory use during LLM inference.</p>
+      <p>At Penn’s GRASP Lab, I work on a camera-based liquid-crystal fingertip and study how simulated tactile feedback can guide a robotic grasp. In earlier projects, I built robotic prototypes and collected sensor data to train and evaluate soft-robot reconstruction models.</p>
       <p class="profile-hero__purpose">I want to build robots that use sensory feedback to manipulate more reliably, adapt to changing conditions, and recover from mistakes.</p>
       <nav class="research-links contact-links profile-mobile-links" aria-label="Profile links">
         {% include email-contact.html %}
@@ -73,25 +73,6 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
         <div class="research-links"><a href="{{ '/portfolio/deformation-reconstruction' | relative_url }}">Explore project <span aria-hidden="true">→</span></a><a href="https://doi.org/10.1109/IROS61738.2026.11776700">IEEE Xplore <span aria-hidden="true">↗</span></a><a href="https://arxiv.org/abs/2603.19543">arXiv preprint <span aria-hidden="true">↗</span></a></div>
       </div>
       <figure class="project-figure"><a href="/images/presentation/reconstruction-inference.webp" data-lightbox="gallery"><img src="/images/presentation/reconstruction-inference.webp" width="1773" height="405" alt="Sensor-to-cage reconstruction pipeline" loading="lazy" decoding="async"></a><figcaption>Sensor measurements become cage motion and reconstructed geometry. <span class="figure-hint">Click to enlarge.</span></figcaption></figure>
-    </article>
-    <article class="research-feature" id="kv-research">
-      <figure class="research-feature__visual cache-visual">
-        <p class="cache-visual__title">Less storage for the KV cache</p>
-        <p class="cache-visual__number">73.4<span>%</span><small>reduction vs. FP16 (approx.)</small></p>
-        <dl class="cache-bars" aria-label="Relative KV-cache storage, FP16 normalized to 100 percent">
-          <div><dt>FP16</dt><dd><span class="cache-bars__baseline"></span><b>100%</b></dd></div>
-          <div><dt>INT4</dt><dd><span class="cache-bars__int4"></span><b>26.6%</b></dd></div>
-        </dl>
-        <figcaption>Across four representative configurations. KV-cache storage, not total GPU memory.</figcaption>
-      </figure>
-      <div class="research-feature__copy">
-        <p class="research-eyebrow">Undergraduate thesis · Independent research</p>
-        <h3><a href="{{ '/portfolio/kv-cache-quantization' | relative_url }}">Behavior-Guided KV-Cache Quantization</a></h3>
-        <p>Reducing LLM inference storage while preserving attention behavior and long-context retrieval.</p>
-        <p class="research-role"><strong>My work.</strong> Independently developed the calibration, quantized cache, Triton decoding kernels, and evaluation pipeline.</p>
-        <p class="research-result">Role-aware calibration for keys and values <span>· evaluated across six instruction models</span></p>
-        <div class="research-links"><a href="{{ '/portfolio/kv-cache-quantization' | relative_url }}">Explore project <span aria-hidden="true">→</span></a></div>
-      </div>
     </article>
   </section>
 

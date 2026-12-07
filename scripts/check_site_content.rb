@@ -224,7 +224,6 @@ home_required = [
   "Research Interests", "Tactile Manipulation", "Reinforcement Learning for Adaptive Robot Skills",
   "Selected Research", "Building Robotic Systems", "Recent Publications",
   "At Penn’s GRASP Lab", "camera-based liquid-crystal fingertip", "train and evaluate soft-robot reconstruction models", "Sensor acquisition software",
-  "73.4", "four representative configurations", "not total GPU memory",
   "IROS 2026 · Published · Second author",
   "Published in <em>IEEE/RSJ IROS 2026</em>.",
   "Published in <em>IPMLP 2025</em> · Proceedings published by ACM."
@@ -249,13 +248,13 @@ end
 
 home_project_titles = [
   "Camera-Based Liquid-Crystal Tactile Sensing",
-  "Zero-Shot Deformation Reconstruction for Soft Robots",
-  "Behavior-Guided KV-Cache Quantization"
+  "Zero-Shot Deformation Reconstruction for Soft Robots"
 ]
 positions = home_project_titles.map { |title| home.index(title) }
-assert(positions.all? && positions == positions.sort, "Selected Research must lead with GRASP, followed by reconstruction and KV cache")
+assert(positions.all? && positions == positions.sort, "Selected Research must lead with GRASP, followed by reconstruction")
 features = home.scan(/<article class="research-feature"[^>]*>(.*?)<\/article>/m).map(&:first)
-assert(features.length == 3, "homepage must have three major research features")
+assert(features.length == home_project_titles.length, "homepage must have exactly the selected research features")
+assert(!home.match?(/kv[- ]cache[- ]quantization|id="kv-research"/i), "the KV-cache thesis must stay off the overview")
 assert(features[0].include?('/images/home/tactile-camera-force.mp4') && features[0].include?('Simulated fingertip contact') &&
        features[0].include?('/images/home/tactile-camera-check.webp') && features[0].include?('/images/home/tactile-camera-frame.webp') &&
        features[0].include?('photographed from the live display') &&
@@ -268,7 +267,7 @@ assert(!home.split('id="selected-title"', 2).first.include?('<video'),
 grasp_site = "https://zilangchen.github.io/grasp-tactile-manipulation/"
 affordarium_site = "https://zilangchen.github.io/affordarium/"
 stratapose_site = "https://zilangchen.github.io/stratapose/"
-[grasp_site, "/portfolio/deformation-reconstruction", "/portfolio/kv-cache-quantization"].each_with_index do |path, i|
+[grasp_site, "/portfolio/deformation-reconstruction"].each_with_index do |path, i|
   assert(features[i].include?(%{href="#{path}"}), "missing feature detail link: #{path}")
   assert(features[i].include?("<strong>My work.</strong>"), "missing individual contribution")
 end
@@ -727,6 +726,9 @@ assert(kv_cache_portfolio.index("behavior-guided-framework.png") <
 assert(kv_cache_portfolio.index("int4-rolealign-axes.png") <
        kv_cache_portfolio.index("kv-error-heatmap.png"),
        "INT4-RoleAlign axes figure is not placed before the diagnostic results")
+["73.4", "four representative configurations", "not total GPU memory"].each do |text|
+  assert(portfolio.include?(text), "Portfolio is missing the KV-cache storage measurement or its scope: #{text}")
+end
 assert(portfolio.index("KV Cache Quantization for Efficient Large Language Model Inference") <
        portfolio.index("Zero-Shot Deformation Reconstruction for Soft Robots"),
        "KV-cache must precede reconstruction in Portfolio")

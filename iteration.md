@@ -471,3 +471,7 @@
 ### 2026-12-06 20:43 EST | Navigation in the compressed Pages build
 - After the project-film release, an anonymous browser recorded a syntax error in the public navigation script. The Pages layout had collapsed a JavaScript line comment and the rest of the script into a single line. Changed the comment to a block comment and made `make check` exercise production compression.
 - The actual inline script from the first release failed Node's syntax check. The fixed one-line production homepage passed all site suites and six location tests. Touch Chrome verified the mobile menu state, focus restoration after Escape, keyboard theme changes, the camera photographs and all six homepage and eight Portfolio videos.
+
+### 2026-12-06 21:01 EST | Research interests and projects on Overview
+- The two research interest titles now use the same neutral color as the profile name. Removed the KV-cache thesis card, its chart styles and the brief mention of LLM inference in the Overview introduction. The Portfolio index and thesis detail retain the original storage measurements.
+- Production `make check` passed all five site checks and six location tests. Chrome at 1440 and 390 pixels showed both titles in #222222 on the light theme and #f0f0f0 on the dark theme. Both viewports followed Overview → Portfolio → KV-cache project successfully.

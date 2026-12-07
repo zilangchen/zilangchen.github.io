@@ -44,7 +44,7 @@ html[data-theme="dark"] {
 .profile-home .profile-interests p { padding: 8px 22px; background: transparent; border-left: 2px solid var(--global-border-color); margin: 0; font-size: 20px; line-height: 1.55; }
 .profile-interests .interest-icon { display: block; color: var(--tone-teal); font-size: 25px; margin-bottom: 24px; }
 .profile-interests p + p .interest-icon { color: var(--site-accent); }
-.profile-home .profile-interests strong { font-size: 26px; line-height: 1.25; margin-bottom: 13px; }
+.profile-home .profile-interests strong { color: var(--identity-color); font-size: 26px; line-height: 1.25; margin-bottom: 13px; }
 .profile-home .profile-interests span { color: var(--global-text-color); }
 .profile-home .research-feature .home-demo { border-color: var(--global-border-color); margin: 24px 0; }
 .profile-home .home-demo figcaption { background: var(--wash-teal); color: var(--global-text-color); padding: 16px 24px; }
@@ -74,12 +74,7 @@ html[data-theme="dark"] {
 .profile-home .research-feature h3 { font-size: 30px; }
 .profile-home .research-feature .research-eyebrow { font-size: 14px; letter-spacing: .08em; }
 .profile-home .research-result { color: var(--tone-teal); }
-.profile-home #kv-research .research-result { color: var(--site-accent); }
 .research-feature .research-links a, .project-index .project-row__link { display: inline-flex; gap: 12px; align-items: center; min-height: 44px; font-weight: 650; }
-.profile-home .cache-visual { background: var(--site-raised); padding: 28px 24px 0; border: 0; }
-.profile-home .cache-visual .cache-visual__number { color: var(--site-accent); }
-.profile-home .cache-bars__int4 { background: var(--site-accent); }
-.profile-home .cache-bars__baseline { background: var(--site-muted); }
 .engineering-section { padding: 30px; border-radius: 18px; background: var(--wash-orange); }
 .engineering-grid { gap: clamp(16px, 1.6vw, 24px); }
 .engineering-grid article { min-width: 0; }
@@ -299,7 +294,6 @@ html[data-theme="dark"] {
 .research-project:not(.project-index):not(.cv-document) b { color: var(--academic-emphasis); font-weight: 700; }
 .project-index strong, .project-index b { color: var(--global-text-color); }
 .project-index .research-eyebrow { color: var(--site-muted); }
-.profile-home .profile-interests strong { color: var(--academic-emphasis); }
 .profile-home .profile-contact { border: 1px solid var(--global-border-color); }
 .photography-teaser h2 { color: var(--photo-purple); }
 
