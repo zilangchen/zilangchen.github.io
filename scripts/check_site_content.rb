@@ -47,34 +47,41 @@ photo_album_html = photo_album_paths.map { |path| read_built("#{path.sub(%r{^/},
 # Only the approved status fields may enter the public project record.
 grasp_route = "/grasp-tactile-manipulation/"
 grasp_page = read_built("#{grasp_route[1..-1]}index.html")
-grasp_record = { "key" => "grasp", "title" => "Tactile Manipulation", "affiliation" => "Penn GRASP Lab", "status" => "In progress" }
+grasp_record = { "key" => "grasp", "title" => "Tactile Manipulation", "affiliation" => "Penn GRASP Lab", "status" => "Ongoing" }
 project_sites = YAML.safe_load(File.read(File.join(ROOT, "_data/project_sites.yml")), permitted_classes: [Date, Time])
 assert(project_sites.select { |project| project["key"] == "grasp" } == [grasp_record],
        "the public status record must contain exactly the approved fields")
 grasp_line = grasp_record.values_at("title", "affiliation", "status").join(" · ")
 grasp_plain = %{<p class="project-status">#{grasp_line}</p>}
-grasp_title_link = %{<a href="#{grasp_route}">#{grasp_record.fetch("title")}</a>}
-grasp_linked = grasp_plain.sub(grasp_record.fetch("title"), grasp_title_link)
-grasp_heading = %{<h1 class="project-status">#{grasp_line}</h1>}
-[[home, grasp_plain], [cv, grasp_plain], [portfolio, grasp_linked], [grasp_page, grasp_heading]].each do |html, markup|
-  assert(html.scan(markup).length == 1 && html.scan(grasp_record.fetch("affiliation")).length == 1,
-         "each project entry must show the exact approved status once")
+grasp_title, grasp_lab, grasp_status = grasp_record.values_at("title", "affiliation", "status")
+grasp_link_open = %{<a href="#{grasp_route}">}
+grasp_card_link = %{#{grasp_link_open}<span>#{grasp_title} · #{grasp_lab}</span><span aria-hidden="true">→</span></a>}
+assert(home.include?(%{At #{grasp_lab}, I work on #{grasp_link_open}#{grasp_title.downcase}</a>}),
+       "the current project must be reachable from the profile introduction")
+[[home, "h3"], [portfolio, "h2"]].each do |html, level|
+  card = html[%r{<article class="[^"]*project-title-card[^"]*"[^>]*>(.*?)</article>}m, 1]
+  assert(card && card.strip == "<#{level}>#{grasp_card_link}</#{level}>" && html.scan(grasp_card_link).length == 1,
+         "the project card must contain only its linked heading and lab")
 end
-assert(grasp_page.match?(%r{<article class="research-project">\s*#{Regexp.escape(grasp_heading)}\s*</article>}) &&
-       grasp_page.scan(/<h1\b/).length == 1 && !grasp_page.match?(%r{<(?:img|picture|video|audio|source|iframe|object|embed)\b|http-equiv=["']refresh}i),
-       "the status page must present a single project heading without media or redirects")
+assert(cv.scan(grasp_plain).length == 1, "the CV must retain its single project status line")
+grasp_detail = %r{<article id="overview" class="research-project">\s*<p class="research-eyebrow">#{Regexp.escape(grasp_lab)}</p>\s*<h1 class="project-status">#{Regexp.escape(grasp_title)}</h1>\s*<p>#{Regexp.escape(grasp_status)}</p>\s*</article>}
+assert(grasp_page.match?(grasp_detail) && grasp_page.scan(/<h1\b/).length == 1 &&
+       !grasp_page.match?(%r{<(?:img|picture|video|audio|source|iframe|object|embed)\b|http-equiv=["']refresh}i),
+       "the detail page must contain only the project title, lab and status with no project media or redirects")
 assert(grasp_page.include?('id="site-nav"') &&
        grasp_page.match?(%r{<a class="page__back-link" href="/portfolio/">.*?Back to Portfolio</a>}m),
        "the status page must use the site navigation and link back to Portfolio")
 
 # Scan every generated page, including content outside the homepage and CV.
+grasp_link_counts = { "index.html" => 2, "portfolio/index.html" => 1 }
 us_phone = /(?<![[:alnum:]_])(?:\+?1[-.\p{Zs}]?)?(?:\([2-9]\d{2}\)|[2-9]\d{2})[-.\p{Zs}]?[2-9]\d{2}[-.\p{Zs}]?\d{4}(?![[:alnum:]_])/
 Dir.glob(File.join(ROOT, "_site", "**", "*.{html,xml,json,txt}")).each do |path|
   content = CGI.unescapeHTML(File.read(path, encoding: "UTF-8")).gsub(/&nbsp;/i, " ").tr("‐‑–", "---")
   public_links = content.scan(%r{<(?:a|img|video|source|iframe|object|embed)\b[^>]*>}i)
   status_links = public_links.select { |tag| tag.downcase.include?(grasp_route.delete("/")) }
-  expected_links = path == File.join(ROOT, "_site/portfolio/index.html") ? [%{<a href="#{grasp_route}">}] : []
-  assert(status_links == expected_links, "only the Portfolio title may link to the local status page")
+  public_path = path.delete_prefix(File.join(ROOT, "_site/"))
+  expected_links = Array.new(grasp_link_counts.fetch(public_path, 0), grasp_link_open)
+  assert(status_links == expected_links, "unexpected link to the status page in #{public_path}")
   visible = content.gsub(%r{</?(?:span|b|strong|em|i|wbr)\b[^>]*>}i, "")
   assert(!us_phone.match?(content) && !us_phone.match?(visible),
          "US phone number in public output: #{path.sub(File.join(ROOT, '_site') + '/', '').gsub(us_phone, '[redacted]')}")
@@ -285,7 +292,7 @@ home_forbidden.each do |text|
 end
 
 home_project_titles = [
-  grasp_line,
+  grasp_card_link,
   "Zero-Shot Deformation Reconstruction for Soft Robots"
 ]
 positions = home_project_titles.map { |title| home.index(title) }
@@ -1013,8 +1020,9 @@ all_public_html.each do |html|
     assert(tag.include?('data-autoplay') && tag.match?(/\bmuted\b/) && tag.match?(/\bloop\b/), "demo must use muted viewport loops")
   end
 end
-portfolio_rows = portfolio.scan(/<article class="project-row">(.*?)<\/article>/m).flatten
-assert(portfolio_rows.length == project_destinations.length && portfolio.include?('11 projects'), "Portfolio must count the detailed projects and the status entry")
+portfolio_rows = portfolio.scan(/<article class="project-row(?: project-title-card)?">(.*?)<\/article>/m).flatten
+assert(portfolio_rows.length == project_destinations.length + 1 && portfolio.include?('11 projects'), "Portfolio must count every project entry")
+assert(portfolio_rows.first.include?(grasp_card_link), "the ongoing GRASP project must be the first Portfolio heading")
 portfolio_sitemap_paths.each do |path|
   assert(portfolio_rows.any? { |row| row.include?(%{<h2><a href="#{path}">}) }, "original Portfolio project missing: #{path}")
 end
