@@ -12,7 +12,7 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
       <p class="research-eyebrow">Robotics · Sensing · Learning</p>
       <h1>Zilang Chen</h1>
       <p class="profile-affiliation">M.S.E. in Mechanical Engineering and Applied Mechanics<br>University of Pennsylvania</p>
-      <p>At Penn’s GRASP Lab, I work on a camera-based liquid-crystal fingertip and study how simulated tactile feedback can guide a robotic grasp. In earlier projects, I built robotic prototypes and collected sensor data to train and evaluate soft-robot reconstruction models.</p>
+      <p>In earlier projects, I built robotic prototypes and collected sensor data to train and evaluate soft-robot reconstruction models.</p>
       <p class="profile-hero__purpose">I want to build robots that use sensory feedback to manipulate more reliably, adapt to changing conditions, and recover from mistakes.</p>
       <nav class="research-links contact-links profile-mobile-links" aria-label="Profile links">
         {% include email-contact.html %}
@@ -36,25 +36,7 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
       <div><span class="section-index" aria-hidden="true">01</span><h2 id="selected-title">Selected Research</h2></div>
       <a href="{{ '/portfolio/' | relative_url }}">View all projects <span aria-hidden="true">↗</span></a>
     </div>
-    {% assign tactile = site.data.project_sites | where: "key", "grasp" | first %}
-    <article class="research-feature" id="grasp-tactile">
-      <div class="research-feature__copy">
-        <p class="research-eyebrow">Penn GRASP Lab · Ongoing research</p>
-        <h3><a href="{{ tactile.external_url }}">{{ tactile.title }}</a></h3>
-        <p>{{ tactile.index_summary }}</p>
-        <p class="research-role"><strong>My work.</strong> {{ tactile.index_role }}</p>
-        <div class="research-links"><a href="{{ tactile.external_url }}">Explore project <span aria-hidden="true">↗</span></a></div>
-      </div>
-      <figure class="sensor-capture">
-        <a href="{{ '/images/home/tactile-camera-check.webp' | relative_url }}" data-lightbox="gallery">
-          <img src="{{ '/images/home/tactile-camera-check.webp' | relative_url }}" width="846" height="540" alt="Green liquid-crystal grid inside the illuminated fingertip, seen on the camera display." loading="lazy" decoding="async">
-        </a>
-        <figcaption>Prototype camera view during a lighting check, photographed from the live display.
-          <a class="camera-frame-link" href="{{ '/images/home/tactile-camera-frame.webp' | relative_url }}">View the direct camera frame</a>
-        </figcaption>
-      </figure>
-      {% include project-film.html project=tactile caption_id="home-tactile-caption" %}
-    </article>
+    <p class="project-status">{% include grasp-status.html %}</p>
     <article class="research-feature" id="deformation-research">
       <div class="research-feature__copy">
         <p class="research-eyebrow">IROS 2026 · Published · Second author</p>

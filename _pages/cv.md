@@ -28,11 +28,7 @@ Jun 2024 – Aug 2024 • GPA 4.0/4.0
 
 ## Research Experience
 
-**Tactile Sensing for Robotic Manipulation** — GRASP Laboratory, University of Pennsylvania (2026 – Present)
-
-- Developing a camera-based tactile fingertip with a liquid-crystal grid embedded in silicone. Contact changes the grid's shape and color, providing two cues for estimating pressure and shear across the pad.
-- The first housing parts have been printed, and the camera has captured a bench test image. Physical force calibration is the next experimental step.
-- In simulated grasp-and-hold trials, a spatial pressure map outperformed net contact force across eight seeds. Adding shear did not improve performance under the static-shear model used for this task. [Project site](https://zilangchen.github.io/grasp-tactile-manipulation/)
+<p class="project-status">{% include grasp-status.html %}</p>
 
 **KV Cache Quantization for Efficient Large Language Model Inference** — Undergraduate Thesis, SCUT (Jan 2026 – May 2026)<br>
 Advisor: Prof. Ziqian Zeng<br>

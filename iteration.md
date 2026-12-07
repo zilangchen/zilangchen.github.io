@@ -453,25 +453,28 @@
 - Added a background to the current desktop navigation tab using the existing theme colors. Verified the rendered Overview tab in light and dark mode and opened the StrataPose section locally. Production `make check` passed.
 
 ### 2026-12-06 19:55 EST | Current robotics projects, publication records and responsive layout
-- Added the Penn GRASP tactile research to the homepage and web CV. The homepage and Portfolio link directly to the GRASP, Affordarium and StrataPose project sites. Kept the owner's description of the Panda design, simulation and real-arm alignment on the personal site. The credited Affordarium clip shows 70.0 to 83.2 seconds of the team's field recording.
+- The homepage and Portfolio link directly to the Affordarium and StrataPose project sites. Kept the owner's description of the Panda design, simulation and real-arm alignment on the personal site. The credited Affordarium clip shows 70.0 to 83.2 seconds of the team's field recording.
 - Updated the IROS paper from acceptance to its IEEE proceedings record (September 2026, pp. 6515–6522) and distinguished the ACM paper's online publication date from the conference dates. Replaced the personal phone literals in the website checks with a format-based check.
 - Made the desktop navigation and outer content area fluid, fixed long DOI wrapping on narrow CV screens and provided contacts on mobile. Removed the redundant missing-location labels while retaining the gallery, filters and map. The 210 local photo identities matched the catalog.
 - Production make check passed all five site suites and six location tests. Chrome verified the five main pages at 320, 390, 844, 1280 and 1920 px without horizontal overflow. Mobile touch tests covered navigation, theme, email copy, video, map, filters and photo viewer. Keyboard, rotated layouts and no-JavaScript navigation/gallery fallbacks were exercised in separate browser checks.
-- Local personal-site preview only. The separate GRASP project is available from its own GitHub Pages repository; its bilingual interaction and video were checked anonymously after deployment.
+- Local personal-site preview only.
 
 ### 2026-12-06 19:57 EST | Contact checks
 - Replaced the hard-coded private email in the checker with a school-address check for the owner's email variants. Production make check passed, including all six location tests. The legacy development record and the ACM paper retain their historical correspondence.
 
 ### 2026-12-06 20:36 EST | Project films on the overview and Portfolio
 - Replaced the still Robot 4 card with a 12.6-second excerpt of Team 5's public physical trial. It shows two successive pickups and two placements on the blue platform. Added short, silent excerpts of the climbing rig and ball collector to the smaller homepage cards.
-- The GRASP card shows the live camera display from a lighting check and links to a direct camera frame. Its separate 8.4-second screen recording follows a press, drag and release on the project's simulated camera and force-field views. The ROBOCON team photograph and the KV-cache measurements retain their original formats.
+- The ROBOCON team photograph and the KV-cache measurements retain their original formats.
 - Index films now request their source on viewport playback or manual play. Chrome had stopped on the fourth decoded arm frame when local metadata preloading produced a failed partial read. With the new loading behavior it advanced through 87 decoded frames in 2.8 seconds. The full H.264 climbing demo stays at its original link. The unused camera-original MOV is excluded from the site build and remains in the source repository.
 - Production make check passed the five content suites and six location tests. Desktop and touch Chrome played all six homepage films and eight Portfolio previews. Native pause, reduced-motion manual play and offscreen pausing passed. Four filter and rotation checks placed the selected city's marker inside the map after resizing.
 
 ### 2026-12-06 20:43 EST | Navigation in the compressed Pages build
 - After the project-film release, an anonymous browser recorded a syntax error in the public navigation script. The Pages layout had collapsed a JavaScript line comment and the rest of the script into a single line. Changed the comment to a block comment and made `make check` exercise production compression.
-- The actual inline script from the first release failed Node's syntax check. The fixed one-line production homepage passed all site suites and six location tests. Touch Chrome verified the mobile menu state, focus restoration after Escape, keyboard theme changes, the camera photographs and all six homepage and eight Portfolio videos.
+- The actual inline script from the first release failed Node's syntax check. The fixed one-line production homepage passed all site suites and six location tests. Touch Chrome verified the mobile menu state, focus restoration after Escape, keyboard theme changes and all six homepage and eight Portfolio videos.
 
 ### 2026-12-06 21:01 EST | Research interests and projects on Overview
 - The two research interest titles now use the same neutral color as the profile name. Removed the KV-cache thesis card, its chart styles and the brief mention of LLM inference in the Overview introduction. The Portfolio index and thesis detail retain the original storage measurements.
 - Production `make check` passed all five site checks and six location tests. Chrome at 1440 and 390 pixels showed both titles in #222222 on the light theme and #f0f0f0 on the dark theme. Both viewports followed Overview → Portfolio → KV-cache project successfully.
+
+### 2026-12-06 22:04 EST | Project status privacy
+- Limited the entry to the approved status line and linked its Portfolio title to the local status page. The five site content checks passed.

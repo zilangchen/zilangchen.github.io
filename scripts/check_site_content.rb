@@ -7,6 +7,7 @@ require "open3"
 require "tempfile"
 require "uri"
 require "json"
+require "yaml"
 
 ROOT = File.expand_path("..", __dir__)
 
@@ -43,10 +44,37 @@ photo_albums = photo_data.fetch('albums')
 photo_album_paths = photo_albums.map { |album| "/photography/#{album.fetch('year') == 'undated' ? 'more-moments' : album.fetch('year')}/" }
 photo_album_html = photo_album_paths.map { |path| read_built("#{path.sub(%r{^/}, '')}index.html") }
 
+# Only the approved status fields may enter the public project record.
+grasp_route = "/grasp-tactile-manipulation/"
+grasp_page = read_built("#{grasp_route[1..-1]}index.html")
+grasp_record = { "key" => "grasp", "title" => "Tactile Manipulation", "affiliation" => "Penn GRASP Lab", "status" => "In progress" }
+project_sites = YAML.safe_load(File.read(File.join(ROOT, "_data/project_sites.yml")), permitted_classes: [Date, Time])
+assert(project_sites.select { |project| project["key"] == "grasp" } == [grasp_record],
+       "the public status record must contain exactly the approved fields")
+grasp_line = grasp_record.values_at("title", "affiliation", "status").join(" · ")
+grasp_plain = %{<p class="project-status">#{grasp_line}</p>}
+grasp_title_link = %{<a href="#{grasp_route}">#{grasp_record.fetch("title")}</a>}
+grasp_linked = grasp_plain.sub(grasp_record.fetch("title"), grasp_title_link)
+grasp_heading = %{<h1 class="project-status">#{grasp_line}</h1>}
+[[home, grasp_plain], [cv, grasp_plain], [portfolio, grasp_linked], [grasp_page, grasp_heading]].each do |html, markup|
+  assert(html.scan(markup).length == 1 && html.scan(grasp_record.fetch("affiliation")).length == 1,
+         "each project entry must show the exact approved status once")
+end
+assert(grasp_page.match?(%r{<article class="research-project">\s*#{Regexp.escape(grasp_heading)}\s*</article>}) &&
+       grasp_page.scan(/<h1\b/).length == 1 && !grasp_page.match?(%r{<(?:img|picture|video|audio|source|iframe|object|embed)\b|http-equiv=["']refresh}i),
+       "the status page must present a single project heading without media or redirects")
+assert(grasp_page.include?('id="site-nav"') &&
+       grasp_page.match?(%r{<a class="page__back-link" href="/portfolio/">.*?Back to Portfolio</a>}m),
+       "the status page must use the site navigation and link back to Portfolio")
+
 # Scan every generated page, including content outside the homepage and CV.
 us_phone = /(?<![[:alnum:]_])(?:\+?1[-.\p{Zs}]?)?(?:\([2-9]\d{2}\)|[2-9]\d{2})[-.\p{Zs}]?[2-9]\d{2}[-.\p{Zs}]?\d{4}(?![[:alnum:]_])/
 Dir.glob(File.join(ROOT, "_site", "**", "*.{html,xml,json,txt}")).each do |path|
   content = CGI.unescapeHTML(File.read(path, encoding: "UTF-8")).gsub(/&nbsp;/i, " ").tr("‐‑–", "---")
+  public_links = content.scan(%r{<(?:a|img|video|source|iframe|object|embed)\b[^>]*>}i)
+  status_links = public_links.select { |tag| tag.downcase.include?(grasp_route.delete("/")) }
+  expected_links = path == File.join(ROOT, "_site/portfolio/index.html") ? [%{<a href="#{grasp_route}">}] : []
+  assert(status_links == expected_links, "only the Portfolio title may link to the local status page")
   visible = content.gsub(%r{</?(?:span|b|strong|em|i|wbr)\b[^>]*>}i, "")
   assert(!us_phone.match?(content) && !us_phone.match?(visible),
          "US phone number in public output: #{path.sub(File.join(ROOT, '_site') + '/', '').gsub(us_phone, '[redacted]')}")
@@ -167,6 +195,16 @@ assert(tracked_ds_store.empty?,
 site_files = Dir.glob(File.join(ROOT, "_site", "**", "*"), File::FNM_DOTMATCH).select do |path|
   File.file?(path)
 end
+# Check source control as well as the build, including assets with no referring page.
+tracked_paths, tracked_status = Open3.capture2("git", "-C", ROOT, "ls-files", "-z")
+assert(tracked_status.success?, "could not check public asset paths")
+built_paths = site_files.map { |path| path.delete_prefix(File.join(ROOT, "_site/")) }
+project_asset = %r{\Aimages/(?:home|portfolio)/(?:grasp|tactile)(?:[/_.-]|$)}i
+assert((tracked_paths.split("\0") + built_paths).none? { |path| path.match?(project_asset) },
+       "project-specific media must be absent from the public source and build")
+assert(built_paths.select { |path| path.start_with?(grasp_route[1..-1]) } == ["#{grasp_route[1..-1]}index.html"],
+       "only the status document may be served under the project URL")
+
 site_bytes = site_files.sum { |path| File.size(path) }
 # Retain the existing research-site cap; the new approved photography collection
 # has a separate bounded image allowance, using lazy-loaded display derivatives.
@@ -223,7 +261,7 @@ assert(home.include?('role="button" tabindex="0" aria-label="Toggle color theme"
 home_required = [
   "Research Interests", "Tactile Manipulation", "Reinforcement Learning for Adaptive Robot Skills",
   "Selected Research", "Building Robotic Systems", "Recent Publications",
-  "At Penn’s GRASP Lab", "camera-based liquid-crystal fingertip", "train and evaluate soft-robot reconstruction models", "Sensor acquisition software",
+  "train and evaluate soft-robot reconstruction models", "Sensor acquisition software",
   "IROS 2026 · Published · Second author",
   "Published in <em>IEEE/RSJ IROS 2026</em>.",
   "Published in <em>IPMLP 2025</em> · Proceedings published by ACM."
@@ -247,30 +285,22 @@ home_forbidden.each do |text|
 end
 
 home_project_titles = [
-  "Camera-Based Liquid-Crystal Tactile Sensing",
+  grasp_line,
   "Zero-Shot Deformation Reconstruction for Soft Robots"
 ]
 positions = home_project_titles.map { |title| home.index(title) }
 assert(positions.all? && positions == positions.sort, "Selected Research must lead with GRASP, followed by reconstruction")
 features = home.scan(/<article class="research-feature"[^>]*>(.*?)<\/article>/m).map(&:first)
-assert(features.length == home_project_titles.length, "homepage must have exactly the selected research features")
+assert(features.one?, "homepage must have exactly the selected research features")
 assert(!home.match?(/kv[- ]cache[- ]quantization|id="kv-research"/i), "the KV-cache thesis must stay off the overview")
-assert(features[0].include?('/images/home/tactile-camera-force.mp4') && features[0].include?('Simulated fingertip contact') &&
-       features[0].include?('/images/home/tactile-camera-check.webp') && features[0].include?('/images/home/tactile-camera-frame.webp') &&
-       features[0].include?('photographed from the live display') &&
-       features[0].include?('a full pressure map, net force, or added shear') && features[0].include?('first test image'),
-       "GRASP must distinguish simulated grasp feedback from physical sensor work")
-assert(features[1].include?('reconstruction-demo.mp4') && features[1].scan(/<video\b/).length == 1,
+assert(features.first.include?('reconstruction-demo.mp4') && features.first.scan(/<video\b/).length == 1,
        "homepage reconstruction demo must belong to the reconstruction research feature")
 assert(!home.split('id="selected-title"', 2).first.include?('<video'),
        "homepage demo must not be detached above Selected Research")
-grasp_site = "https://zilangchen.github.io/grasp-tactile-manipulation/"
 affordarium_site = "https://zilangchen.github.io/affordarium/"
 stratapose_site = "https://zilangchen.github.io/stratapose/"
-[grasp_site, "/portfolio/deformation-reconstruction"].each_with_index do |path, i|
-  assert(features[i].include?(%{href="#{path}"}), "missing feature detail link: #{path}")
-  assert(features[i].include?("<strong>My work.</strong>"), "missing individual contribution")
-end
+assert(features.first.include?('href="/portfolio/deformation-reconstruction"') &&
+       features.first.include?("<strong>My work.</strong>"), "missing reconstruction project link or contribution")
 ["climbing-hand-exo", "ball-picking-robot", "angkor-bloom"].each do |slug|
   assert(home.include?(%{href="/portfolio/#{slug}"}), "missing engineering project: #{slug}")
 end
@@ -299,7 +329,6 @@ assert(outputs.all? && outputs == outputs.sort, "publications must be newest fir
 end
 # User-approved muted loops are started in view by the shared media controller.
 home_films = {
-  "grasp-tactile" => "tactile-camera-force.mp4",
   "deformation-research" => "reconstruction-demo.mp4",
   "affordarium" => "affordarium-high-basket.mp4",
   "stratapose" => "stratapose-robot4-pick-and-place.mp4",
@@ -391,8 +420,9 @@ end
 
 cv_research_section = cv[/<h2 id="research-experience">.*?(?=<h2 id="publications">)/m]
 assert(cv_research_section, "CV Research Experience section could not be extracted")
+assert(cv_research_section.match?(%r{</h2>\s*#{Regexp.escape(grasp_plain)}\s*<p><strong>KV Cache Quantization}),
+       "the status line must stand alone before the dated CV projects")
 cv_research_projects = [
-  "Tactile Sensing for Robotic Manipulation",
   "KV Cache Quantization for Efficient Large Language Model Inference",
   "Zero-Shot Deformation Reconstruction for Soft Robots Using a Flexible Sensor Array and Cage-Based 3D Gaussian Modeling",
   "Embedded Smart Home Terminal Based on Lightweight Machine Learning",
@@ -606,7 +636,7 @@ portfolio_periods = [
   "Dec 2022 – Jul 2023",
   "Sep 2022 – Jan 2023"
 ]
-assert(portfolio.scan("Project period:").length == 11,
+assert(portfolio.scan("Project period:").length == 10,
        "portfolio cards do not consistently label project periods")
 portfolio_periods.each do |period|
   assert(portfolio.include?(period), "portfolio period is missing: #{period}")
@@ -645,7 +675,7 @@ assert(deformation_portfolio.include?('href="https://arxiv.org/abs/2603.19543"')
 portfolio_teaser_links = portfolio.scan(
   /<a class="archive__item-teaser-link" href="([^"]+)" aria-label="View project: ([^"]+)">/
 )
-project_destinations = portfolio_sitemap_paths + [affordarium_site, stratapose_site, grasp_site]
+project_destinations = portfolio_sitemap_paths + [affordarium_site, stratapose_site]
 assert(portfolio_teaser_links.map(&:first).sort == project_destinations.sort,
        "each Portfolio teaser must link to its original detail page or its official project site")
 portfolio_teaser_links.each do |_href, label|
@@ -984,15 +1014,15 @@ all_public_html.each do |html|
   end
 end
 portfolio_rows = portfolio.scan(/<article class="project-row">(.*?)<\/article>/m).flatten
-assert(portfolio_rows.length == 11 && portfolio.include?('11 projects'), "Portfolio must count eight local and three external projects")
+assert(portfolio_rows.length == project_destinations.length && portfolio.include?('11 projects'), "Portfolio must count the detailed projects and the status entry")
 portfolio_sitemap_paths.each do |path|
   assert(portfolio_rows.any? { |row| row.include?(%{<h2><a href="#{path}">}) }, "original Portfolio project missing: #{path}")
 end
-[grasp_site, affordarium_site, stratapose_site].each do |url|
+[affordarium_site, stratapose_site].each do |url|
   assert(portfolio_rows.count { |row| row.include?(%{<h2><a href="#{url}">}) } == 1, "expected one direct Portfolio entry for #{url}")
 end
-assert(portfolio_teaser_links.first(3).map(&:first) == [affordarium_site, stratapose_site, grasp_site],
-       "Portfolio must sort the three project milestones newest first")
+assert(portfolio_teaser_links.first(2).map(&:first) == [affordarium_site, stratapose_site],
+       "Portfolio must sort the dated project milestones newest first")
 stratapose_role = 'I designed and implemented the block-stacking system for a Franka Panda, from wrist-camera localization to grasp and placement control. I ran the Gazebo simulations, aligned the robot to the target platform, and used camera footage and gripper readings to trace delays on the real arm.'
 assert([feature, portfolio].all? { |page| page.include?(stratapose_role) }, "preserve the owner's StrataPose attribution")
 assert(deformation_publication.include?('/portfolio/deformation-reconstruction') && wine_publication.include?('/portfolio/wine-quality-analysis'), "publication records must link to project results")
@@ -1008,7 +1038,7 @@ all_public_html.each do |html|
   assert(html.include?('class="research-rail"') && html.include?('aria-label="Site pages"'), "narrow profile navigation is missing")
   assert(html.include?('/assets/js/research-motion.js'), "shared motion controller is missing")
 end
-portfolio_films = %w[affordarium-high-basket.mp4 stratapose-robot4-pick-and-place.mp4 tactile-camera-force.mp4
+portfolio_films = %w[affordarium-high-basket.mp4 stratapose-robot4-pick-and-place.mp4
                      reconstruction-demo.mp4 exoskeleton-demo.mp4 smart-home/web/demo.mp4 ball-robot/web/demo.mp4 water-robot/web/demo.mp4]
 portfolio_films.each { |path| assert(portfolio.include?(%{/#{path}"}), "missing Portfolio film: #{path}") }
 assert(portfolio.scan(/<video\b/).length == portfolio_films.length, "each Portfolio film must occur once")
