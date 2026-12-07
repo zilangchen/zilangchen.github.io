@@ -20,14 +20,11 @@ author_profile: false
 {% if post.url contains 'kv-cache' %}
 <a class="archive__item-teaser-link" href="{{ project_href }}" aria-label="View project: {{ post.title | escape }}">{% include kv-index-visual.html %}</a>
 {% elsif post.preview_video %}
-{% if post.film_source %}
-{% include affordarium-film.html project=post caption_id="portfolio-basket-caption" %}
-{% else %}
-<figure><video controls muted loop playsinline data-autoplay preload="metadata" poster="{{ post.preview_poster | relative_url }}" aria-label="{{ post.preview_alt | escape }}" aria-describedby="preview-caption-{{ forloop.index }}"><source src="{{ post.preview_video | relative_url }}" type="video/mp4"></video><figcaption id="preview-caption-{{ forloop.index }}">{{ post.preview_alt }} · Muted loop.</figcaption></figure>
-{% endif %}
+{% assign film_id = forloop.index | prepend: "portfolio-film-" %}
+{% include project-film.html project=post caption_id=film_id %}
 <a class="archive__item-teaser-link" href="{{ project_href }}" aria-label="View project: {{ post.title | escape }}">View project <span aria-hidden="true">→</span></a>
 {% else %}
-<a class="archive__item-teaser-link" href="{{ project_href }}" aria-label="View project: {{ post.title | escape }}"><img src="{{ post.index_image | relative_url }}" alt="{{ post.index_alt | escape }}" {% if post.key == 'grasp' %}class="tactile-index-image" width="1575" height="585"{% else %}width="640" height="400"{% endif %} loading="lazy" decoding="async"></a>
+<a class="archive__item-teaser-link" href="{{ project_href }}" aria-label="View project: {{ post.title | escape }}"><img src="{{ post.index_image | relative_url }}" alt="{{ post.index_alt | escape }}" width="640" height="400" loading="lazy" decoding="async"></a>
 {% endif %}
 </div>
 <div><span class="project-number" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span><p class="research-eyebrow">{{ post.projects | join: " · " }}</p><h2><a href="{{ project_href }}">{{ post.title }}</a></h2><p>{{ post.index_summary }}</p>

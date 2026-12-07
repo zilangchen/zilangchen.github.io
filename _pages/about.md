@@ -45,10 +45,15 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
         <p class="research-role"><strong>My work.</strong> {{ tactile.index_role }}</p>
         <div class="research-links"><a href="{{ tactile.external_url }}">Explore project <span aria-hidden="true">↗</span></a></div>
       </div>
-      <figure class="research-feature__visual tactile-field">
-        <a href="{{ tactile.external_url }}"><img src="{{ tactile.index_image | relative_url }}" width="1575" height="585" alt="{{ tactile.index_alt | escape }}" loading="lazy" decoding="async"></a>
-        <figcaption>Finite-element simulation under normal and shear loads. The strain and displacement fields are uncalibrated.</figcaption>
+      <figure class="sensor-capture">
+        <a href="{{ '/images/home/tactile-camera-check.webp' | relative_url }}" data-lightbox="gallery">
+          <img src="{{ '/images/home/tactile-camera-check.webp' | relative_url }}" width="846" height="540" alt="Green liquid-crystal grid inside the illuminated fingertip, seen on the camera display." loading="lazy" decoding="async">
+        </a>
+        <figcaption>Prototype camera view during a lighting check, photographed from the live display.
+          <a class="camera-frame-link" href="{{ '/images/home/tactile-camera-frame.webp' | relative_url }}">View the direct camera frame</a>
+        </figcaption>
       </figure>
+      {% include project-film.html project=tactile caption_id="home-tactile-caption" %}
     </article>
     <article class="research-feature" id="deformation-research">
       <div class="research-feature__copy">
@@ -57,7 +62,7 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
         <p>Estimating a soft robot’s changing shape from a flexible sensor array, without camera input during inference.</p>
         <figure class="home-demo">
         <div class="demo-labels"><span>Physical specimen</span><span>Render · front</span><span>Render · back</span></div>
-        <video controls muted playsinline preload="metadata" poster="{{ '/images/portfolio/deformation-reconstruction/web/reconstruction-poster.webp' | relative_url }}" width="1440" height="480" aria-label="Synchronized physical and reconstructed soft-robot motion" aria-describedby="home-demo-caption" loop data-autoplay>
+        <video controls muted playsinline preload="none" poster="{{ '/images/portfolio/deformation-reconstruction/web/reconstruction-poster.webp' | relative_url }}" width="1440" height="480" aria-label="Synchronized physical and reconstructed soft-robot motion" aria-describedby="home-demo-caption" loop data-autoplay>
           <source src="{{ '/images/portfolio/deformation-reconstruction/web/reconstruction-demo.mp4' | relative_url }}" type="video/mp4">
           <a href="{{ '/images/portfolio/deformation-reconstruction/web/reconstruction-demo.mp4' | relative_url }}">Watch the reconstruction demo</a>.
         </video>
@@ -96,7 +101,7 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
     {% assign stratapose = site.data.project_sites | where: "key", "stratapose" | first %}
     <div class="engineering-features">
     <article id="affordarium" class="system-card" aria-labelledby="affordarium-title">
-      {% include affordarium-film.html project=affordarium caption_id="home-basket-caption" %}
+      {% include project-film.html project=affordarium caption_id="home-basket-caption" %}
       <div class="system-copy">
         <p class="system-credit">MEAM 5100 · Penn Engineering</p>
         <h3 id="affordarium-title"><a href="{{ affordarium.external_url }}">{{ affordarium.title }}</a></h3>
@@ -104,37 +109,28 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
         <a class="system-link" href="{{ affordarium.external_url }}">Explore project <span aria-hidden="true">↗</span></a>
       </div>
     </article>
-    <article id="stratapose" aria-labelledby="stratapose-title">
-      <a class="system-card stratapose-card" href="{{ stratapose.external_url }}" aria-labelledby="stratapose-title stratapose-link">
-        <figure class="stratapose-photo">
-          <img src="{{ stratapose.index_image | relative_url }}" width="1024" height="768" alt="{{ stratapose.index_alt | escape }}" loading="lazy" decoding="async">
-          <figcaption>Robot 4 at the goal platform</figcaption>
-        </figure>
+    <article id="stratapose" class="system-card" aria-labelledby="stratapose-title">
+      {% include project-film.html project=stratapose caption_id="home-arm-caption" %}
         <div class="system-copy">
           <p class="system-credit">MEAM 5200 · Team 5</p>
-          <h3 id="stratapose-title">{{ stratapose.title }}</h3>
+          <h3 id="stratapose-title"><a href="{{ stratapose.external_url }}">{{ stratapose.title }}</a></h3>
           <p class="system-description">{{ stratapose.index_role }}</p>
           <div class="stratapose-measure">
             <div><span class="stratapose-delay">23.93 <small>s</small></span><span class="stratapose-measure-label">Open request to finger motion</span></div>
             <img src="{{ '/images/home/stratapose-finger-spacing.png' | relative_url }}" width="128" height="48" alt="Finger spacing stayed level, then rose sharply." loading="lazy" decoding="async">
           </div>
-          <span class="system-link" id="stratapose-link">Explore project <span aria-hidden="true">↗</span></span>
+          <a class="system-link" href="{{ stratapose.external_url }}">Explore project <span aria-hidden="true">↗</span></a>
         </div>
-      </a>
     </article>
     </div>
     <div class="engineering-grid">
-      <article>
-        <a class="engineering-card" href="{{ '/portfolio/climbing-hand-exo' | relative_url }}" aria-labelledby="exo-card-title">
-          <div class="engineering-visual"><img src="{{ '/images/portfolio/climb-exo/main.jpg' | relative_url }}" alt="A hand exoskeleton gripping a bar, with its linkages and actuator visible." width="1080" height="1058" loading="lazy" decoding="async"></div>
-          <div class="engineering-copy"><h3 id="exo-card-title">Climbing-Assisted Hand Exoskeleton <span aria-hidden="true">↗</span></h3><p>Pressure sensing, Arduino control, and prototype integration.</p></div>
-        </a>
+      <article id="climbing-exoskeleton" class="engineering-card">
+        {% include project-film.html src="/images/home/exoskeleton-rig.mp4" poster="/images/home/exoskeleton-rig.webp" caption="Hand exoskeleton gripping the bars of the test rig." caption_id="home-exo-caption" %}
+        <div class="engineering-copy"><h3 id="exo-card-title"><a href="{{ '/portfolio/climbing-hand-exo' | relative_url }}">Climbing-Assisted Hand Exoskeleton <span aria-hidden="true">↗</span></a></h3><p>Pressure sensing, Arduino control, and prototype integration.</p></div>
       </article>
-      <article>
-        <a class="engineering-card" href="{{ '/portfolio/ball-picking-robot' | relative_url }}" aria-labelledby="ball-card-title">
-          <div class="engineering-visual engineering-visual--cad"><img src="{{ '/images/home/ball-robot.webp' | relative_url }}" alt="CAD model of the ball collector, showing its frame and mecanum wheels." width="640" height="480" loading="lazy" decoding="async"></div>
-          <div class="engineering-copy"><h3 id="ball-card-title">Ball-Collecting Robot <span aria-hidden="true">↗</span></h3><p>STM32 motor control, PID tuning, and team leadership. Second in the course competition.</p></div>
-        </a>
+      <article id="ball-collecting" class="engineering-card">
+        {% include project-film.html src="/images/home/ball-collection.mp4" poster="/images/home/ball-collection.webp" caption="The collector approaches a ball on the competition floor." caption_id="home-ball-caption" %}
+        <div class="engineering-copy"><h3 id="ball-card-title"><a href="{{ '/portfolio/ball-picking-robot' | relative_url }}">Ball-Collecting Robot <span aria-hidden="true">↗</span></a></h3><p>STM32 motor control, PID tuning, and team leadership. Second in the course competition.</p></div>
       </article>
       <article>
         <a class="engineering-card" href="{{ '/portfolio/angkor-bloom' | relative_url }}" aria-labelledby="robocon-card-title">

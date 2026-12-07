@@ -461,3 +461,9 @@
 
 ### 2026-12-06 19:57 EST | Contact checks
 - Replaced the hard-coded private email in the checker with a school-address check for the owner's email variants. Production make check passed, including all six location tests. The legacy development record and the ACM paper retain their historical correspondence.
+
+### 2026-12-06 20:36 EST | Project films on the overview and Portfolio
+- Replaced the still Robot 4 card with a 12.6-second excerpt of Team 5's public physical trial. It shows two successive pickups and two placements on the blue platform. Added short, silent excerpts of the climbing rig and ball collector to the smaller homepage cards.
+- The GRASP card shows the live camera display from a lighting check and links to a direct camera frame. Its separate 8.4-second screen recording follows a press, drag and release on the project's simulated camera and force-field views. The ROBOCON team photograph and the KV-cache measurements retain their original formats.
+- Index films now request their source on viewport playback or manual play. Chrome had stopped on the fourth decoded arm frame when local metadata preloading produced a failed partial read. With the new loading behavior it advanced through 87 decoded frames in 2.8 seconds. The full H.264 climbing demo stays at its original link. The unused camera-original MOV is excluded from the site build and remains in the source repository.
+- Production make check passed the five content suites and six location tests. Desktop and touch Chrome played all six homepage films and eight Portfolio previews. Native pause, reduced-motion manual play and offscreen pausing passed. Four filter and rotation checks placed the selected city's marker inside the map after resizing.

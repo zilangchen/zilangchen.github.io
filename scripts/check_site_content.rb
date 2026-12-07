@@ -256,7 +256,9 @@ positions = home_project_titles.map { |title| home.index(title) }
 assert(positions.all? && positions == positions.sort, "Selected Research must lead with GRASP, followed by reconstruction and KV cache")
 features = home.scan(/<article class="research-feature"[^>]*>(.*?)<\/article>/m).map(&:first)
 assert(features.length == 3, "homepage must have three major research features")
-assert(features[0].include?('/images/portfolio/grasp-tactile-field.webp') &&
+assert(features[0].include?('/images/home/tactile-camera-force.mp4') && features[0].include?('Simulated fingertip contact') &&
+       features[0].include?('/images/home/tactile-camera-check.webp') && features[0].include?('/images/home/tactile-camera-frame.webp') &&
+       features[0].include?('photographed from the live display') &&
        features[0].include?('a full pressure map, net force, or added shear') && features[0].include?('first test image'),
        "GRASP must distinguish simulated grasp feedback from physical sensor work")
 assert(features[1].include?('reconstruction-demo.mp4') && features[1].scan(/<video\b/).length == 1,
@@ -275,9 +277,9 @@ end
 end
 robotics = home[/<section\b[^>]*aria-labelledby="engineering-title".*?<\/section>/m]
 feature = robotics && robotics[/<article id="stratapose".*?<\/article>/m]
-assert(feature && feature.scan(/<a\b/).length == 1 && feature.include?('href="https://zilangchen.github.io/stratapose/"'),
+assert(feature && feature.include?(%{href="#{stratapose_site}"}) && feature.include?('/images/home/stratapose-robot4-pick-and-place.mp4'),
        "the StrataPose card must link directly to the project website")
-assert(feature.include?('/images/home/stratapose-robot4.webp') && robotics.index(feature) < robotics.index('class="engineering-grid"'),
+assert(feature.include?('/images/home/stratapose-robot4-pick-and-place.webp') && robotics.index(feature) < robotics.index('class="engineering-grid"'),
        "the existing Robot 4 feature must precede the smaller engineering cards")
 field_feature = robotics[/<article id="affordarium".*?<\/article>/m]
 assert(field_feature && field_feature.include?(%{href="#{affordarium_site}"}) &&
@@ -297,12 +299,26 @@ assert(outputs.all? && outputs == outputs.sort, "publications must be newest fir
   assert(home.include?(%{href="#{path}"}), "missing profile navigation: #{path}")
 end
 # User-approved muted loops are started in view by the shared media controller.
+home_films = {
+  "grasp-tactile" => "tactile-camera-force.mp4",
+  "deformation-research" => "reconstruction-demo.mp4",
+  "affordarium" => "affordarium-high-basket.mp4",
+  "stratapose" => "stratapose-robot4-pick-and-place.mp4",
+  "climbing-exoskeleton" => "exoskeleton-rig.mp4",
+  "ball-collecting" => "ball-collection.mp4"
+}
+home_films.each do |id, name|
+  card = home[/<article\b[^>]*\bid="#{id}"[^>]*>.*?<\/article>/m]
+  assert(card && card.scan(/<video\b/).length == 1 && card.match?(%r{<source src="[^"]*/#{Regexp.escape(name)}" type="video/mp4"\s*/?>}),
+         "homepage card #{id} must play its own demonstration")
+end
 [home, deformation_portfolio].each_with_index do |html, i|
   videos = html.scan(/<video\b[^>]*>/)
-  assert(videos.length == (i.zero? ? 2 : 3), "unexpected number of edited demos")
+  assert(videos.length == (i.zero? ? home_films.length : 3), "unexpected number of edited demos")
   videos.each do |tag|
     %w[controls muted playsinline].each { |attr| assert(tag.match?(/\b#{attr}\b/), "video missing #{attr}") }
-    assert(tag.include?('preload="metadata"') && tag.include?('data-autoplay'), "edited demos must request metadata and viewport autoplay")
+    expected_preload = i.zero? ? 'none' : 'metadata'
+    assert(tag.include?(%{preload="#{expected_preload}"}) && tag.include?('data-autoplay'), "edited demos must use viewport autoplay and the correct preload behavior")
     assert(tag.include?('aria-describedby='), "video needs its descriptive caption")
   end
   html.scan(/<(?:img|source)\b[^>]*src="([^"#]+)"/).flatten.each do |src|
@@ -960,7 +976,8 @@ all_public_html.each do |html|
   assert(html.include?('id="MathJax-script"') == (html == deformation_portfolio), "MathJax must only load where equations need it")
   html.scan(/<video\b[^>]*>/).each do |tag|
     %w[controls playsinline].each { |attr| assert(tag.match?(/\b#{attr}\b/), "demo missing #{attr}") }
-    assert(tag.include?('preload="metadata"') && tag.include?('poster=') && tag.include?('aria-describedby='), "demo must have metadata loading, poster, and caption")
+    expected_preload = [home, portfolio].include?(html) ? 'none' : 'metadata'
+    assert(tag.include?(%{preload="#{expected_preload}"}) && tag.include?('poster=') && tag.include?('aria-describedby='), "demo must have the correct preload behavior, a poster and a caption")
     assert(tag.include?('data-autoplay') && tag.match?(/\bmuted\b/) && tag.match?(/\bloop\b/), "demo must use muted viewport loops")
   end
 end
@@ -989,7 +1006,10 @@ all_public_html.each do |html|
   assert(html.include?('class="research-rail"') && html.include?('aria-label="Site pages"'), "narrow profile navigation is missing")
   assert(html.include?('/assets/js/research-motion.js'), "shared motion controller is missing")
 end
-assert(portfolio.scan(/<video\b/).length == 6, "preserve the five existing previews alongside the Affordarium field film")
+portfolio_films = %w[affordarium-high-basket.mp4 stratapose-robot4-pick-and-place.mp4 tactile-camera-force.mp4
+                     reconstruction-demo.mp4 exoskeleton-demo.mp4 smart-home/web/demo.mp4 ball-robot/web/demo.mp4 water-robot/web/demo.mp4]
+portfolio_films.each { |path| assert(portfolio.include?(%{/#{path}"}), "missing Portfolio film: #{path}") }
+assert(portfolio.scan(/<video\b/).length == portfolio_films.length, "each Portfolio film must occur once")
 assert(deformation_portfolio.include?('reconstruction-offline.webp') && deformation_portfolio.include?('model-training.webp'), "approved slide pipelines are missing")
 motion = File.read(File.join(ROOT, '_site', 'assets/js/research-motion.js'))
 assert(motion.include?('prefers-reduced-motion') && motion.include?('IntersectionObserver') && motion.include?('state.userPaused'), "preview motion must respect visibility, motion preference and user pause")
