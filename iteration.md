@@ -458,3 +458,6 @@
 - Made the desktop navigation and outer content area fluid, fixed long DOI wrapping on narrow CV screens and provided contacts on mobile. Removed the redundant missing-location labels while retaining the gallery, filters and map. The 210 local photo identities matched the catalog.
 - Production make check passed all five site suites and six location tests. Chrome verified the five main pages at 320, 390, 844, 1280 and 1920 px without horizontal overflow. Mobile touch tests covered navigation, theme, email copy, video, map, filters and photo viewer. Keyboard, rotated layouts and no-JavaScript navigation/gallery fallbacks were exercised in separate browser checks.
 - Local personal-site preview only. The separate GRASP project is available from its own GitHub Pages repository; its bilingual interaction and video were checked anonymously after deployment.
+
+### 2026-12-06 19:57 EST | Contact checks
+- Replaced the hard-coded private email in the checker with a school-address check for the owner's email variants. Production make check passed, including all six location tests. The legacy development record and the ACM paper retain their historical correspondence.

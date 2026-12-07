@@ -999,7 +999,9 @@ puts "Visual refinement checks passed."
 all_public_html.each do |html|
   assert(html.include?('data-copy-email="zilang@engineering.upenn.edu"'), "public contact must expose the school email for copying")
   assert(!html.include?('href="mailto:'), "email controls must not navigate to an external mail handler")
-  assert(!html.include?('zilang.chen@outlook.com'), "personal email leaked into generated HTML")
+  owner_addresses = html.scan(/\b(?:zilang[._-]?chen|chen[._-]?zilang|zilang)@[\w.-]+\.[a-z]{2,}\b/i)
+  assert(owner_addresses.all? { |address| address.casecmp("zilang@engineering.upenn.edu").zero? },
+         "owner contact must use the public school email")
   assert(!html.include?('陈梓浪'), "Chinese name remains in the public page")
 end
 assert(kv_cache_portfolio.include?('id="kv-pipeline"') && kv_cache_portfolio.include?('Fixed artifacts'), "responsive KV pipeline is missing")
