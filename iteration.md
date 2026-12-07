@@ -478,3 +478,8 @@
 
 ### 2026-12-06 22:04 EST | Project status privacy
 - Limited the entry to the approved status line and linked its Portfolio title to the local status page. The five site content checks passed.
+
+### 2026-12-07 04:33 EST | Overview width and ongoing GRASP project entry
+- Restored a centered, 1280-pixel maximum width for the Overview navigation, personal rail, content and footer. On 1920- and 2560-pixel displays the outer margins measured 320 and 640 pixels per side. The mobile layout retains its existing reading size and gutters.
+- Restored a linked project title in the profile introduction and as the first entry in Selected Research and Portfolio. The existing project URL and its overview anchor show the project name, Penn GRASP Lab and Ongoing.
+- Production `make check` passed all five site checks and six location tests. Chrome verified the layout at ten viewport widths from 320 to 3440 pixels, with no horizontal overflow. Desktop and touch navigation from both project lists returned HTTP 200, and the dark desktop theme retained the same centered layout.

@@ -5,13 +5,18 @@ title: "Portfolio"
 permalink: /portfolio/
 author_profile: false
 ---
-{% assign sorted_portfolio = site.portfolio | concat: site.data.project_sites | sort: "date" | reverse %}
+{% assign projects_by_date = site.portfolio | concat: site.data.project_sites | sort: "date" | reverse %}
+{% assign ongoing = projects_by_date | where: "status", "Ongoing" %}
+{% assign other_projects = projects_by_date | where_exp: "project", "project.status != 'Ongoing'" %}
+{% assign sorted_portfolio = ongoing | concat: other_projects %}
 <div class="research-project project-index">
 <header class="index-header"><p class="research-eyebrow">{{ sorted_portfolio.size }} projects · Research &amp; engineering</p><h1>Portfolio</h1><p>From sensing and model training to building and testing robotic systems.</p><div class="research-links"><a href="/cv/">Experience &amp; CV</a><a href="https://scholar.google.com/citations?user=zOJdQf0AAAAJ&amp;hl=en">Google Scholar ↗</a></div></header>
 <div class="project-list">
 {% for post in sorted_portfolio %}
 {% if post.key == "grasp" %}
-  <p class="project-status">{% include grasp-status.html link_title="yes" %}</p>
+  <article class="project-row project-title-card">
+    <h2>{% include grasp-title-link.html project=post %}</h2>
+  </article>
   {% continue %}
 {% endif %}
 {% if post.external_url %}

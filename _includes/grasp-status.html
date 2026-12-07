@@ -1,2 +1,2 @@
 {%- assign project = site.data.project_sites | where: "key", "grasp" | first -%}
-{% if include.link_title %}<a href="{% link _pages/grasp-status.html %}">{{ project.title | escape }}</a>{% else %}{{ project.title | escape }}{% endif %} · {{ project.affiliation | escape }} · {{ project.status | escape -}}
+{{ project.title | escape }} · {{ project.affiliation | escape }} · {{ project.status | escape -}}

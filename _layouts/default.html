@@ -11,7 +11,7 @@ layout: compress
     {% include head/custom.html %}
   </head>
 
-  <body{% if page.layout == "resume" %} class="cv-page"{% endif %}>
+  <body{% if page.layout == "resume" %} class="cv-page"{% elsif page.url == "/" %} class="overview-page"{% endif %}>
 
     {% include browser-upgrade.html %}
     {% include masthead.html %}

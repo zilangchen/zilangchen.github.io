@@ -6,13 +6,14 @@ title: "Zilang Chen"
 author_profile: false
 excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the University of Pennsylvania."
 ---
+{% assign grasp = site.data.project_sites | where: "key", "grasp" | first %}
 <div class="profile-home">
   <header class="profile-hero">
     <div class="profile-hero__copy">
       <p class="research-eyebrow">Robotics · Sensing · Learning</p>
       <h1>Zilang Chen</h1>
       <p class="profile-affiliation">M.S.E. in Mechanical Engineering and Applied Mechanics<br>University of Pennsylvania</p>
-      <p>In earlier projects, I built robotic prototypes and collected sensor data to train and evaluate soft-robot reconstruction models.</p>
+      <p>At {{ grasp.affiliation | escape }}, I work on <a href="{% link _pages/grasp-status.html %}">{{ grasp.title | downcase | escape }}</a>. In earlier projects, I built robotic prototypes and collected sensor data to train and evaluate soft-robot reconstruction models.</p>
       <p class="profile-hero__purpose">I want to build robots that use sensory feedback to manipulate more reliably, adapt to changing conditions, and recover from mistakes.</p>
       <nav class="research-links contact-links profile-mobile-links" aria-label="Profile links">
         {% include email-contact.html %}
@@ -36,7 +37,9 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
       <div><span class="section-index" aria-hidden="true">01</span><h2 id="selected-title">Selected Research</h2></div>
       <a href="{{ '/portfolio/' | relative_url }}">View all projects <span aria-hidden="true">↗</span></a>
     </div>
-    <p class="project-status">{% include grasp-status.html %}</p>
+    <article class="research-feature project-title-card" id="grasp-tactile">
+      <h3>{% include grasp-title-link.html project=grasp %}</h3>
+    </article>
     <article class="research-feature" id="deformation-research">
       <div class="research-feature__copy">
         <p class="research-eyebrow">IROS 2026 · Published · Second author</p>
