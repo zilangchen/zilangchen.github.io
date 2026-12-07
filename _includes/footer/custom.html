@@ -48,11 +48,19 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    if (navigationButton) {
+    if (navigationButton && navigationMenu) {
         navigationButton.addEventListener('click', function() {
             window.requestAnimationFrame(updateNavigationState);
         });
-        window.addEventListener('resize', updateNavigationState);
+        navigationButton.closest('nav').addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && !navigationMenu.classList.contains('hidden')) {
+                navigationButton.click();
+                navigationButton.focus();
+            }
+        });
+        window.addEventListener('resize', function() {
+            window.requestAnimationFrame(updateNavigationState);
+        });
         updateNavigationState();
     }
 

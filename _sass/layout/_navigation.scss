@@ -285,6 +285,8 @@
     .masthead__menu-item.is-active > a {
       color: var(--global-masthead-link-color-hover);
       font-weight: 700;
+      background-color: var(--site-hover);
+      border-radius: 0.4rem;
     }
 
     a {

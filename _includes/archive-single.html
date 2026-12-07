@@ -53,14 +53,8 @@
 
         {% if post.collection == 'teaching' %}
           <p> {{ post.type }}, <i>{{ post.venue }}</i>, {{ post.date | default: "1900-01-01" | date: "%Y" }} </p>
-        {% elsif post.collection == 'publications' and post.status == 'accepted' %}
-          <p>Accepted to <i>{{ post.venue }}</i> — <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time></p>
         {% elsif post.collection == 'publications' %}
-          {% if post.venue_note %}
-            <p><i>{{ post.venue }}</i> · {{ post.venue_note }} · <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time></p>
-          {% else %}
-            <p>Published in <i>{{ post.venue }}</i> — <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time></p>
-          {% endif %}
+          <p>{% include research-publication-status.html pub=post %}</p>
         {% elsif post.collection == 'portfolio' %}
           {% if post.period or post.date %}
             <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> Project period:</strong> {% if post.period %}{{ post.period }}{% else %}<time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %Y" }}</time>{% endif %}</p>

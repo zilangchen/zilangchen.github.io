@@ -1,0 +1,19 @@
+{% assign film_src = include.src | default: include.project.preview_video %}
+{% assign film_poster = include.poster | default: include.project.preview_poster %}
+{% assign film_caption = include.caption | default: include.project.preview_alt %}
+<figure class="project-film">
+  <video controls muted loop playsinline data-autoplay preload="none"
+         poster="{{ film_poster | relative_url }}" aria-label="{{ film_caption | escape }}" aria-describedby="{{ include.caption_id }}">
+    <source src="{{ film_src | relative_url }}" type="video/mp4">
+    <a href="{{ film_src | relative_url }}">Open video</a>
+  </video>
+  <figcaption id="{{ include.caption_id }}">
+    {{ include.project.film_caption | default: film_caption | escape }}
+    {% if include.project.film_source %}
+      <a href="{{ include.project.film_source }}">{{ include.project.film_credit | escape }}</a>{% if include.project.team %} by {{ include.project.team | escape }}{% endif %}.
+    {% endif %}
+    {% if include.project.film_license_url %}
+      <a href="{{ include.project.film_license_url }}" rel="license">{{ include.project.film_license | escape }}</a>.
+    {% endif %}
+  </figcaption>
+</figure>

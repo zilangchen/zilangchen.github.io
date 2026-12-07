@@ -436,3 +436,34 @@
 - Validation: Production make check passed all five site suites and six privacy regression tests. JavaScript syntax and scoped whitespace checks passed. Actual private-source reimport preserved all 136 IDs and produced byte-identical assignments. Browser verified year filtering, map popup city labels, lightbox opening, and same-city cluster expansion. Independent review identified one silent-deletion edge case, then verified its fix and regression tests.
 - Publication/evidence: Continuing the authorized live-site corrections; scoped release and online verification are recorded privately under Robotics/website_review_2026-10-17/city-privacy/. Local preview configuration restored. Unrelated format_images.py, retired Galaxy files and caches are untouched.
 - Limit: Old public commits and previously downloaded copies may still contain original coordinates; no Git history rewrite is included or authorized.
+
+
+### 2026-12-01 18:30 EST | StrataPose on the personal homepage
+- Request: Feature StrataPose with an actual Robot 4 image and a single link to the public project site. The owner reviewed the desktop and mobile sample and approved the robotics-section refinement.
+- Changes: Added the Robot 4 card to `_pages/about.md` and refined the three existing engineering cards, preserving their project links and descriptions. The photograph shows the first block held over the blue goal platform. The small plot uses the public trial’s 267 finger-spacing measurements. The first open request preceded measured finger motion by 23.926915 s.
+- Validation: `make check` passed all homepage, site and media checks and six location tests. `git diff --check` passed. In Chrome at 320, 390, 768 and 1440 px the section had no horizontal overflow. Four keyboard and four touch activations opened the correct destinations. The light and dark captions exceeded 4.5:1 contrast and reduced motion suppressed the photo zoom.
+- Review: Independently checked the photograph against its published source, recomputed the delay from the CSV, and verified the card styles are confined to the homepage. Delivered as a local preview on the task branch.
+
+### 2026-12-06 19:08 EST | Homepage navigation and StrataPose attribution
+- Reused the reviewed StrataPose homepage card. Renamed the first navigation item to Overview and updated its existing active-page check.
+- Updated the homepage contribution in the owner's words about responsibility for block localization, grasp and placement control, Gazebo simulations, and alignment and diagnosis on the physical arm.
+- Production `make check` and `git diff --check` passed. The local browser showed the new label and contribution, the Robot 4 photograph, and the direct project link. The layout fit both desktop and 390 px mobile viewports. Local preview only.
+
+### 2026-12-06 19:19 EST | Active navigation tab
+- Added a background to the current desktop navigation tab using the existing theme colors. Verified the rendered Overview tab in light and dark mode and opened the StrataPose section locally. Production `make check` passed.
+
+### 2026-12-06 19:55 EST | Current robotics projects, publication records and responsive layout
+- Added the Penn GRASP tactile research to the homepage and web CV. The homepage and Portfolio link directly to the GRASP, Affordarium and StrataPose project sites. Kept the owner's description of the Panda design, simulation and real-arm alignment on the personal site. The credited Affordarium clip shows 70.0 to 83.2 seconds of the team's field recording.
+- Updated the IROS paper from acceptance to its IEEE proceedings record (September 2026, pp. 6515–6522) and distinguished the ACM paper's online publication date from the conference dates. Replaced the personal phone literals in the website checks with a format-based check.
+- Made the desktop navigation and outer content area fluid, fixed long DOI wrapping on narrow CV screens and provided contacts on mobile. Removed the redundant missing-location labels while retaining the gallery, filters and map. The 210 local photo identities matched the catalog.
+- Production make check passed all five site suites and six location tests. Chrome verified the five main pages at 320, 390, 844, 1280 and 1920 px without horizontal overflow. Mobile touch tests covered navigation, theme, email copy, video, map, filters and photo viewer. Keyboard, rotated layouts and no-JavaScript navigation/gallery fallbacks were exercised in separate browser checks.
+- Local personal-site preview only. The separate GRASP project is available from its own GitHub Pages repository; its bilingual interaction and video were checked anonymously after deployment.
+
+### 2026-12-06 19:57 EST | Contact checks
+- Replaced the hard-coded private email in the checker with a school-address check for the owner's email variants. Production make check passed, including all six location tests. The legacy development record and the ACM paper retain their historical correspondence.
+
+### 2026-12-06 20:36 EST | Project films on the overview and Portfolio
+- Replaced the still Robot 4 card with a 12.6-second excerpt of Team 5's public physical trial. It shows two successive pickups and two placements on the blue platform. Added short, silent excerpts of the climbing rig and ball collector to the smaller homepage cards.
+- The GRASP card shows the live camera display from a lighting check and links to a direct camera frame. Its separate 8.4-second screen recording follows a press, drag and release on the project's simulated camera and force-field views. The ROBOCON team photograph and the KV-cache measurements retain their original formats.
+- Index films now request their source on viewport playback or manual play. Chrome had stopped on the fourth decoded arm frame when local metadata preloading produced a failed partial read. With the new loading behavior it advanced through 87 decoded frames in 2.8 seconds. The full H.264 climbing demo stays at its original link. The unused camera-original MOV is excluded from the site build and remains in the source repository.
+- Production make check passed the five content suites and six location tests. Desktop and touch Chrome played all six homepage films and eight Portfolio previews. Native pause, reduced-motion manual play and offscreen pausing passed. Four filter and rotation checks placed the selected city's marker inside the map after resizing.

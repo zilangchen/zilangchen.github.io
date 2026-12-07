@@ -19,21 +19,21 @@ photo_map: true
   <section class="photo-map-section" aria-labelledby="photo-map-heading" hidden>
     <div class="photo-map-heading"><h2 id="photo-map-heading">Around the world</h2><a href="#photo-collection">Browse photographs <span aria-hidden="true">↓</span></a></div>
     <div id="photo-map" role="region" aria-label="Approximate city and area locations. Use plus and minus to zoom, or drag to explore."></div>
-    <div class="photo-map-bottom"><p>Approximate city / area locations. Select a photograph to view it.</p><button type="button" data-map-reset>Show all locations</button></div>
+    <div class="photo-map-bottom"><p>Approximate city and area locations.</p><button type="button" data-map-reset>Show all locations</button></div>
     <p class="photo-map-notice" role="status" hidden></p>
   </section>
   <section id="photo-collection" aria-labelledby="photo-collection-title">
     <div class="photo-collection-heading"><div><h2 id="photo-collection-title">The collection</h2><p id="photo-count" role="status" aria-live="polite">{% assign total = 0 %}{% for album in albums %}{% assign total = total | plus: album.photos.size %}{% endfor %}{{ total }} photographs</p></div>
       <div class="photo-location-filters" hidden><button type="button" data-unlocated aria-pressed="false">Without location</button><button type="button" data-clear-place hidden>Clear place selection ×</button></div>
     </div>
-    <p class="photo-empty" hidden>No photographs match this selection. Try another year or clear the place selection.</p>
+    <p class="photo-empty" hidden>No photographs match these filters.</p>
     <div class="photo-grid">
       {% for album in albums %}{% for photo in album.photos %}
       <figure class="photo-card" data-photo-id="{{ photo.id }}" data-year="{{ album.year }}">
         <a href="{{ photo.url | relative_url }}" data-lightbox="gallery" aria-label="View photograph: {{ photo.alt | escape }}">
           <img src="{{ photo.url | relative_url }}" data-thumbnail="{{ photo.thumbnail | relative_url }}" alt="{{ photo.alt | escape }}" width="{{ photo.width }}" height="{{ photo.height }}" loading="lazy" decoding="async">
         </a>
-        <figcaption>{% if photo.date %}<time datetime="{{ photo.date }}">{{ photo.date | date: '%b %Y' }}</time>{% else %}<span>Undated</span>{% endif %}{% if photo.caption != '' %}<span>{{ photo.caption | escape }}</span>{% endif %}<span class="photo-unlocated-label" hidden>No location recorded</span></figcaption>
+        <figcaption>{% if photo.date %}<time datetime="{{ photo.date }}">{{ photo.date | date: '%b %Y' }}</time>{% else %}<span>Undated</span>{% endif %}{% if photo.caption != '' %}<span>{{ photo.caption | escape }}</span>{% endif %}</figcaption>
       </figure>
       {% endfor %}{% endfor %}
     </div>

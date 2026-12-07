@@ -1,0 +1,43 @@
+# Dates sort the public project milestones alongside the local Portfolio entries.
+- key: grasp
+  title: Camera-Based Liquid-Crystal Tactile Sensing
+  external_url: https://zilangchen.github.io/grasp-tactile-manipulation/
+  date: 2026-11-28 00:00:00 Z
+  period: Ongoing
+  projects: [Penn GRASP Lab, Tactile manipulation]
+  preview_video: /images/home/tactile-camera-force.mp4
+  preview_poster: /images/home/tactile-camera-force.webp
+  preview_alt: Simulated fingertip contact. The camera view shows the grid bending and changing color. In the force field, color shows pressure and arrows show shear.
+  index_summary: In simulation, I compare how a grasping policy performs with a full pressure map, net force, or added shear. For the bench setup, the housing parts have been printed and the camera has captured its first test image.
+  index_role: I work on fingertip sensing and design grasping experiments with simulated tactile feedback.
+
+- key: affordarium
+  title: Affordarium
+  external_url: https://zilangchen.github.io/affordarium/
+  date: 2026-12-06 00:00:00 Z
+  period: Fall 2026
+  projects: [MEAM 5100, Mobile manipulation]
+  index_summary: Our mecanum robot picked up a foam cube, carried it up the ramp and pushed it into the high basket in an 83-second run on the competition field.
+  team: Zilang Chen, Xi Chen and Hengrun Zhao
+  preview_video: /images/home/affordarium-high-basket.mp4
+  preview_poster: /images/home/affordarium-high-basket.webp
+  preview_alt: R6 sets the cube down on the deck and pushes it into the red high basket.
+  film_caption: 13.2 s excerpt from the 83-second field run.
+  film_source: https://zilangchen.github.io/affordarium/real-car.html#real-high-basket
+  film_credit: Affordarium field film
+  film_license: CC BY 4.0
+  film_license_url: https://creativecommons.org/licenses/by/4.0/
+
+- key: stratapose
+  title: StrataPose
+  external_url: https://zilangchen.github.io/stratapose/
+  date: 2026-12-01 22:53:15 Z
+  period: Fall 2026
+  projects: [MEAM 5200, Team 5]
+  preview_video: /images/home/stratapose-robot4-pick-and-place.mp4
+  preview_poster: /images/home/stratapose-robot4-pick-and-place.webp
+  preview_alt: Robot 4 picks up two tagged cubes and places them side by side on the blue platform.
+  film_credit: Footage from MEAM 5200 Team 5
+  film_source: https://zilangchen.github.io/stratapose/#hardware
+  index_summary: In a hardware trial, the Panda picked up two cubes and placed them side by side on the goal platform.
+  index_role: I designed and implemented the block-stacking system for a Franka Panda, from wrist-camera localization to grasp and placement control. I ran the Gazebo simulations, aligned the robot to the target platform, and used camera footage and gripper readings to trace delays on the real arm.

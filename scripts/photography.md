@@ -33,7 +33,7 @@ Existing city assignments are retained. A new GPS-bearing photo without an assig
 python3 scripts/import_photo_locations.py --audit "/private/path/original-metadata.json" --assignments "/private/path/reviewed-city-assignments.json"
 ```
 
-The raw audit stays outside the public repository. Exact GPS is used only for local validation and city review, never copied to the output or browser. Missing GPS remains **Without location**. Duplicate identities, invalid GPS, source errors, incomplete coverage, unknown cities and fine-grained city coordinates fail instead of silently changing data. Public image derivatives remain free of embedded metadata. Never use per-photo rounding or a street-level point as a substitute for a shared city representative.
+The raw audit stays outside the public repository. Exact GPS is used only for local validation and city review, never copied to the output or browser. The **Without location** filter shows photographs that have no assigned place. Their captions contain only the available date and caption text. Duplicate identities, invalid GPS, source errors, incomplete coverage, unknown cities and fine-grained city coordinates fail instead of silently changing data. Public image derivatives remain free of embedded metadata. Never use per-photo rounding or a street-level point as a substitute for a shared city representative.
 
 Earlier public commits contained original coordinates. Updating the current files does not remove public Git history or previously downloaded copies; any history rewrite requires separate authorization.
 

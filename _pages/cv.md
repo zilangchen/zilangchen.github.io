@@ -28,6 +28,12 @@ Jun 2024 – Aug 2024 • GPA 4.0/4.0
 
 ## Research Experience
 
+**Tactile Sensing for Robotic Manipulation** — GRASP Laboratory, University of Pennsylvania (2026 – Present)
+
+- Developing a camera-based tactile fingertip with a liquid-crystal grid embedded in silicone. Contact changes the grid's shape and color, providing two cues for estimating pressure and shear across the pad.
+- The first housing parts have been printed, and the camera has captured a bench test image. Physical force calibration is the next experimental step.
+- In simulated grasp-and-hold trials, a spatial pressure map outperformed net contact force across eight seeds. Adding shear did not improve performance under the static-shear model used for this task. [Project site](https://zilangchen.github.io/grasp-tactile-manipulation/)
+
 **KV Cache Quantization for Efficient Large Language Model Inference** — Undergraduate Thesis, SCUT (Jan 2026 – May 2026)<br>
 Advisor: Prof. Ziqian Zeng<br>
 
@@ -40,7 +46,7 @@ Advisor: Prof. Tingyu Cheng
 
 - Co-developed a deformation reconstruction system that operates in real time by integrating a flexible 10 × 10 piezoresistive tactile sensor array with supervision derived from 4DGS and cage-based 3D Gaussian modeling, enabling inference without camera input. Designed, fabricated, and tested a capacitive sensor prototype made from the silicone elastomer Ecoflex to explore sensing of shear forces.
 - Iterated the 10 × 10 piezoresistive sensor matrix and integrated the team's GAT cage deformer with the separate inverse distance weighting step that propagates cage motion to 3D Gaussian primitives. Applied multiview rendering of key poses and RIFE temporal interpolation to strengthen the 4DGS supervision while reducing manual data capture. Co-designed and executed the acquisition protocol using a mechanical fixture, collected and performed quality control on all structured light scans and sensor measurements, implemented per-channel R/R0 normalization, supported pipeline orchestration, and conducted the evaluations.
-- The system achieved approximately 30 FPS in the coarse Gaussian setting and 5 FPS at high resolution on an RTX 3070 Ti, with a 3.48 mm mean full-body Chamfer distance, 0.67 IoU, 0.65 SSIM, and mean angular errors of 4.7° for bending and 4.9° for twisting. It demonstrated camera-free zero-shot reconstruction on two unseen soft robots without robot-specific retraining. The work was accepted to IEEE/RSJ IROS 2026; current public version: [arXiv:2603.19543](https://arxiv.org/abs/2603.19543).
+- The preprint reports camera-free reconstruction on two unseen soft robots without robot-specific retraining. On an RTX 3070 Ti, the system ran at approximately 30 FPS in the coarse setting and 5 FPS at high resolution, with a 3.48 mm mean full-body Chamfer distance, 0.67 IoU, 0.65 SSIM, and mean angular errors of 4.7° for bending and 4.9° for twisting. I was second author on the paper published in the IEEE/RSJ IROS 2026 proceedings, pp. 6515–6522. [IEEE Xplore](https://doi.org/10.1109/IROS61738.2026.11776700) · [arXiv:2603.19543](https://arxiv.org/abs/2603.19543)
 
 **Embedded Smart Home Terminal Based on Lightweight Machine Learning** — SCUT (Sep 2024 – Jan 2025)<br>
 Advisor: Prof. Zhicong Huang  
@@ -54,7 +60,7 @@ Advisor: Prof. Chunyang Liao
 
 - Investigated the relationship between wine components and quality. Employed stratified splitting, fold-wise preprocessing, SMOTE-Tomek, cost-sensitive learning, and Optuna hyperparameter search.
 - Reported held-out performance with weighted-F1 and ablations for feature parsimony and efficiency.
-- Built a unified, leakage-free machine-learning pipeline with strict train/validation/test separation and reproducible evaluation. The resulting paper was published in the ACM proceedings of IPMLP 2025 (pp. 162–170; DOI: 10.1145/3759928.3759955).
+- Built a unified, leakage-free machine-learning pipeline with strict train/validation/test separation and reproducible evaluation. ACM published the sole-authored paper online on September 15, 2025, in the IPMLP 2025 proceedings, pp. 162–170. [ACM record](https://doi.org/10.1145/3759928.3759955)
 
 **Remote-Controlled Multifunctional Ball-Collecting Robot** — SCUT (Feb 2024 – Jul 2024)<br>
 Advisor: Prof. Yingjie Zhang  

@@ -188,6 +188,7 @@ exclude:
   - images/image-alignment-580x300.jpg
   - images/paragraph-indent.png
   - images/paragraph-no-indent.png
+  - images/portfolio/climb-exo/video1.MOV
   - images/portfolio/deformation-reconstruction/video1.MP4
   - images/portfolio/temporal-logic-motion
   - images/site-logo.png

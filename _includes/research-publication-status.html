@@ -1,1 +1,9 @@
-{% if include.pub.status == 'accepted' %}Accepted to <i>{{ include.pub.venue }}</i> — {{ include.pub.date | date: "%B %-d, %Y" }}{% else %}<i>{{ include.pub.venue }}</i> · {{ include.pub.venue_note }} · {{ include.pub.date | date: "%B %-d, %Y" }}{% endif %}
+{%- assign pub = include.pub -%}
+{%- if pub.publication_date_precision == 'month' -%}
+  {%- assign iso_format = '%Y-%m' -%}
+  {%- assign display_format = '%B %Y' -%}
+{%- else -%}
+  {%- assign iso_format = '%Y-%m-%d' -%}
+  {%- assign display_format = '%B %-d, %Y' -%}
+{%- endif -%}
+{% if pub.status == 'accepted' %}Accepted to <i>{{ pub.venue }}</i> — {% else %}Published in <i>{{ pub.venue }}</i>{% if pub.venue_note %} · {{ pub.venue_note }}{% endif %} · {% endif %}{% if pub.publication_date_label %}{{ pub.publication_date_label }} {% endif %}<time datetime="{{ pub.date | date: iso_format }}">{{ pub.date | date: display_format }}</time>

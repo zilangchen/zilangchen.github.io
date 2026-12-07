@@ -43,6 +43,15 @@ photo_albums = photo_data.fetch('albums')
 photo_album_paths = photo_albums.map { |album| "/photography/#{album.fetch('year') == 'undated' ? 'more-moments' : album.fetch('year')}/" }
 photo_album_html = photo_album_paths.map { |path| read_built("#{path.sub(%r{^/}, '')}index.html") }
 
+# Scan every generated page, including content outside the homepage and CV.
+us_phone = /(?<![[:alnum:]_])(?:\+?1[-.\p{Zs}]?)?(?:\([2-9]\d{2}\)|[2-9]\d{2})[-.\p{Zs}]?[2-9]\d{2}[-.\p{Zs}]?\d{4}(?![[:alnum:]_])/
+Dir.glob(File.join(ROOT, "_site", "**", "*.{html,xml,json,txt}")).each do |path|
+  content = CGI.unescapeHTML(File.read(path, encoding: "UTF-8")).gsub(/&nbsp;/i, " ").tr("‐‑–", "---")
+  visible = content.gsub(%r{</?(?:span|b|strong|em|i|wbr)\b[^>]*>}i, "")
+  assert(!us_phone.match?(content) && !us_phone.match?(visible),
+         "US phone number in public output: #{path.sub(File.join(ROOT, '_site') + '/', '').gsub(us_phone, '[redacted]')}")
+end
+
 forbidden_built_paths = [
   "AGENTS.md",
   "AGENTS/index.html",
@@ -127,8 +136,8 @@ portfolio_sitemap_paths.each do |path|
 end
 
 publication_sitemap_lastmods = {
-  "/publication/2025-06-15-wine-quality-ensemble" => "2025-07-12T00:00:00+00:00",
-  "/publication/2026-05-31-deformation-reconstruction" => "2026-06-16T00:00:00+00:00"
+  "/publication/2025-06-15-wine-quality-ensemble" => "2026-12-06T00:00:00+00:00",
+  "/publication/2026-05-31-deformation-reconstruction" => "2026-12-06T00:00:00+00:00"
 }
 publication_sitemap_lastmods.each do |path, expected_lastmod|
   public_url = "https://zilangchen.github.io#{path}"
@@ -191,7 +200,7 @@ assert(navigation_positions == navigation_positions.sort,
        "primary navigation is not ordered as Portfolio, Publications, CV, Photography")
 
 active_navigation = {
-  home => /masthead__menu-item--lg persist is-active.*?aria-current="page".*?>Zilang Chen<\/a>/m,
+  home => /masthead__menu-item--lg persist is-active.*?aria-current="page".*?>Overview<\/a>/m,
   portfolio => /masthead__menu-item is-active.*?href="[^"]*\/portfolio\/" aria-current="page">Portfolio<\/a>/m,
   deformation_portfolio => /masthead__menu-item is-active.*?href="[^"]*\/portfolio\/" aria-current="location">Portfolio<\/a>/m,
   kv_cache_portfolio => /masthead__menu-item is-active.*?href="[^"]*\/portfolio\/" aria-current="location">Portfolio<\/a>/m,
@@ -214,9 +223,10 @@ assert(home.include?('role="button" tabindex="0" aria-label="Toggle color theme"
 home_required = [
   "Research Interests", "Tactile Manipulation", "Reinforcement Learning for Adaptive Robot Skills",
   "Selected Research", "Building Robotic Systems", "Recent Publications",
-  "data collection, model training and evaluation", "Sensor acquisition software",
+  "At Penn’s GRASP Lab", "camera-based liquid-crystal fingertip", "train and evaluate soft-robot reconstruction models", "Sensor acquisition software",
   "73.4", "four representative configurations", "not total GPU memory",
-  "Accepted to <em>IEEE/RSJ IROS 2026</em>.",
+  "IROS 2026 · Published · Second author",
+  "Published in <em>IEEE/RSJ IROS 2026</em>.",
   "Published in <em>IPMLP 2025</em> · Proceedings published by ACM."
 ]
 home_required.each { |text| assert(home.include?(text), "homepage is missing: #{text}") }
@@ -231,7 +241,6 @@ home_forbidden = [
   "Top 10%",
   "Top 20%",
   "Top 30%",
-  "+1 (267) 521-3967",
   "Proceedings of the 2nd International Conference on Image Processing, Machine Learning, and Pattern Recognition"
 ]
 home_forbidden.each do |text|
@@ -239,23 +248,49 @@ home_forbidden.each do |text|
 end
 
 home_project_titles = [
+  "Camera-Based Liquid-Crystal Tactile Sensing",
   "Zero-Shot Deformation Reconstruction for Soft Robots",
   "Behavior-Guided KV-Cache Quantization"
 ]
 positions = home_project_titles.map { |title| home.index(title) }
-assert(positions.all? && positions == positions.sort, "research features must lead with reconstruction")
-features = home.scan(/<article class="research-feature">(.*?)<\/article>/m).map(&:first)
-assert(features.length == 2, "homepage must have two major research features")
-assert(features.first.include?('reconstruction-demo.mp4') && features.first.scan(/<video\b/).length == 1,
+assert(positions.all? && positions == positions.sort, "Selected Research must lead with GRASP, followed by reconstruction and KV cache")
+features = home.scan(/<article class="research-feature"[^>]*>(.*?)<\/article>/m).map(&:first)
+assert(features.length == 3, "homepage must have three major research features")
+assert(features[0].include?('/images/home/tactile-camera-force.mp4') && features[0].include?('Simulated fingertip contact') &&
+       features[0].include?('/images/home/tactile-camera-check.webp') && features[0].include?('/images/home/tactile-camera-frame.webp') &&
+       features[0].include?('photographed from the live display') &&
+       features[0].include?('a full pressure map, net force, or added shear') && features[0].include?('first test image'),
+       "GRASP must distinguish simulated grasp feedback from physical sensor work")
+assert(features[1].include?('reconstruction-demo.mp4') && features[1].scan(/<video\b/).length == 1,
        "homepage reconstruction demo must belong to the reconstruction research feature")
 assert(!home.split('id="selected-title"', 2).first.include?('<video'),
        "homepage demo must not be detached above Selected Research")
-["/portfolio/deformation-reconstruction", "/portfolio/kv-cache-quantization"].each_with_index do |path, i|
+grasp_site = "https://zilangchen.github.io/grasp-tactile-manipulation/"
+affordarium_site = "https://zilangchen.github.io/affordarium/"
+stratapose_site = "https://zilangchen.github.io/stratapose/"
+[grasp_site, "/portfolio/deformation-reconstruction", "/portfolio/kv-cache-quantization"].each_with_index do |path, i|
   assert(features[i].include?(%{href="#{path}"}), "missing feature detail link: #{path}")
   assert(features[i].include?("<strong>My work.</strong>"), "missing individual contribution")
 end
 ["climbing-hand-exo", "ball-picking-robot", "angkor-bloom"].each do |slug|
   assert(home.include?(%{href="/portfolio/#{slug}"}), "missing engineering project: #{slug}")
+end
+robotics = home[/<section\b[^>]*aria-labelledby="engineering-title".*?<\/section>/m]
+feature = robotics && robotics[/<article id="stratapose".*?<\/article>/m]
+assert(feature && feature.include?(%{href="#{stratapose_site}"}) && feature.include?('/images/home/stratapose-robot4-pick-and-place.mp4'),
+       "the StrataPose card must link directly to the project website")
+assert(feature.include?('/images/home/stratapose-robot4-pick-and-place.webp') && robotics.index(feature) < robotics.index('class="engineering-grid"'),
+       "the existing Robot 4 feature must precede the smaller engineering cards")
+field_feature = robotics[/<article id="affordarium".*?<\/article>/m]
+assert(field_feature && field_feature.include?(%{href="#{affordarium_site}"}) &&
+       robotics.index(field_feature) < robotics.index('class="engineering-grid"'),
+       "Affordarium must be a peer feature with a direct project link")
+[field_feature, portfolio].each do |page|
+  ['affordarium-high-basket.mp4', 'affordarium-high-basket.webp', '13.2 s excerpt',
+   'real-car.html#real-high-basket', 'Zilang Chen, Xi Chen and Hengrun Zhao',
+   'https://creativecommons.org/licenses/by/4.0/'].each do |credit|
+    assert(page.include?(credit), "missing Affordarium field film or credit: #{credit}")
+  end
 end
 assert(home.scan('class="profile-publication"').length == 2, "expected two recent publications")
 outputs = ["Zero-Shot Deformation Reconstruction for Soft Robots Using a Flexible Sensor Array and Cage-Based 3D Gaussian Modeling", "Wine Quality Prediction with Ensemble Trees"].map { |title| home.index(title) }
@@ -264,12 +299,26 @@ assert(outputs.all? && outputs == outputs.sort, "publications must be newest fir
   assert(home.include?(%{href="#{path}"}), "missing profile navigation: #{path}")
 end
 # User-approved muted loops are started in view by the shared media controller.
+home_films = {
+  "grasp-tactile" => "tactile-camera-force.mp4",
+  "deformation-research" => "reconstruction-demo.mp4",
+  "affordarium" => "affordarium-high-basket.mp4",
+  "stratapose" => "stratapose-robot4-pick-and-place.mp4",
+  "climbing-exoskeleton" => "exoskeleton-rig.mp4",
+  "ball-collecting" => "ball-collection.mp4"
+}
+home_films.each do |id, name|
+  card = home[/<article\b[^>]*\bid="#{id}"[^>]*>.*?<\/article>/m]
+  assert(card && card.scan(/<video\b/).length == 1 && card.match?(%r{<source src="[^"]*/#{Regexp.escape(name)}" type="video/mp4"\s*/?>}),
+         "homepage card #{id} must play its own demonstration")
+end
 [home, deformation_portfolio].each_with_index do |html, i|
   videos = html.scan(/<video\b[^>]*>/)
-  assert(videos.length == (i.zero? ? 1 : 3), "unexpected number of edited demos")
+  assert(videos.length == (i.zero? ? home_films.length : 3), "unexpected number of edited demos")
   videos.each do |tag|
     %w[controls muted playsinline].each { |attr| assert(tag.match?(/\b#{attr}\b/), "video missing #{attr}") }
-    assert(tag.include?('preload="metadata"') && tag.include?('data-autoplay'), "edited demos must request metadata and viewport autoplay")
+    expected_preload = i.zero? ? 'none' : 'metadata'
+    assert(tag.include?(%{preload="#{expected_preload}"}) && tag.include?('data-autoplay'), "edited demos must use viewport autoplay and the correct preload behavior")
     assert(tag.include?('aria-describedby='), "video needs its descriptive caption")
   end
   html.scan(/<(?:img|source)\b[^>]*src="([^"#]+)"/).flatten.each do |src|
@@ -317,7 +366,6 @@ end
 cv_forbidden = [
   "https://github.com/zilangchen/LLM_KVCache_Quantization",
   "Phone number:",
-  "+1 (267) 521-3967",
   "(Personal)",
   "Math 156 Machine Learning",
   "Huashu Cup Mathematical Modeling Competition",
@@ -345,6 +393,7 @@ end
 cv_research_section = cv[/<h2 id="research-experience">.*?(?=<h2 id="publications">)/m]
 assert(cv_research_section, "CV Research Experience section could not be extracted")
 cv_research_projects = [
+  "Tactile Sensing for Robotic Manipulation",
   "KV Cache Quantization for Efficient Large Language Model Inference",
   "Zero-Shot Deformation Reconstruction for Soft Robots Using a Flexible Sensor Array and Cage-Based 3D Gaussian Modeling",
   "Embedded Smart Home Terminal Based on Lightweight Machine Learning",
@@ -409,10 +458,9 @@ assert(home.include?('aria-label="Profile links"') && home.include?('data-copy-e
 google_verification = "-niFTE1mqY_p-wCFZrDotBuV9nIQ8DHRMZOmRXUss_s"
 assert(home.include?(%{<meta name="google-site-verification" content="#{google_verification}"}),
        "homepage is missing the Google Search Console verification tag")
-assert(all_checked.include?("IEEE/RSJ IROS 2026"), "accepted IROS venue is missing")
-assert(publications.include?("Accepted to <i>IEEE/RSJ IROS 2026</i>"),
-       "publication listing does not use accepted-status wording")
-assert(publications.include?("June 16, 2026"), "IROS acceptance date is missing")
+iros_status = 'Published in <i>IEEE/RSJ IROS 2026</i> · <time datetime="2026-09">September 2026</time>'
+assert([publications, deformation_publication].all? { |html| html.include?(iros_status) },
+       "IROS listing and detail must show the published proceedings and the verified month")
 assert(publications.include?("<i>IPMLP 2025</i> · Proceedings published by ACM ·"),
        "publication listing does not use the approved IPMLP venue wording")
 assert(!publications.include?("Recommended citation:"),
@@ -426,14 +474,16 @@ assert(deformation_publication.include?('href="https://arxiv.org/abs/2603.19543"
        "arXiv abstract link is missing")
 assert(deformation_publication.include?('href="https://arxiv.org/pdf/2603.19543"'),
        "arXiv PDF link is missing")
-assert(deformation_publication.include?("Accepted to <i>IEEE/RSJ IROS 2026</i>"),
-       "deformation detail page does not show accepted status")
-assert(!deformation_publication.include?("Published in <i>IEEE/RSJ IROS 2026</i>"),
-       "accepted IROS paper is incorrectly rendered as published")
-assert(!deformation_publication.include?('itemprop="datePublished"'),
-       "accepted paper incorrectly exposes a publication date")
-assert(!deformation_publication.include?('property="article:published_time"'),
-       "accepted paper incorrectly exposes Open Graph publication time")
+iros_doi_link = 'href="https://doi.org/10.1109/IROS61738.2026.11776700"'
+assert(publication_pages.all? { |html| html.include?(iros_doi_link) },
+       "a primary IROS publication surface is missing the proceedings DOI")
+assert(publication_pages.none? { |html| html.match?(%r{Accepted to (?:<(?:i|em)>)?IEEE/RSJ IROS 2026|IROS 2026 · Accepted}i) },
+       "an IROS publication surface still presents the paper as accepted")
+assert([cv, deformation_publication, deformation_portfolio].all? { |html| html.include?("6515–6522") },
+       "IROS proceedings pages are missing")
+assert(!deformation_publication.include?('itemprop="datePublished"') &&
+       !deformation_publication.include?('property="article:published_time"'),
+       "the month-only IROS record exposes an exact publication day")
 
 deformation_required = ["0.67 IoU", "0.65 SSIM", "3.48 mm Chamfer", "4.9°", "5 FPS", "static geometric proxy"]
 deformation_required.each do |text|
@@ -461,6 +511,12 @@ assert(wine_publication.include?("Weighted F1 is the sole hyperparameter-optimiz
        "wine optimization objective is not corrected")
 assert(wine_publication.include?("512 GB RAM"), "wine compute specification is not corrected")
 assert(wine_publication.include?("162–170"), "wine proceedings page range is missing")
+wine_online_date = 'Published online <time datetime="2025-09-15">September 15, 2025</time>'
+assert([publications, wine_publication].all? { |html| html.include?(wine_online_date) },
+       "the IPMLP online publication date is missing or confused with the conference dates")
+assert(wine_publication.include?("July 12–13, 2025"), "IPMLP conference dates are missing")
+assert(deformation_publication.include?("from September 27 to October 1, 2026"),
+       "IROS conference dates are missing")
 assert(wine_publication.include?("View ACM Record"), "ACM DOI link label is misleading")
 assert(wine_publication.include?("Download PDF"), "local wine PDF link is missing")
 assert(wine_publication.include?("<i>IPMLP 2025</i> · Proceedings published by ACM ·"),
@@ -551,7 +607,7 @@ portfolio_periods = [
   "Dec 2022 – Jul 2023",
   "Sep 2022 – Jan 2023"
 ]
-assert(portfolio.scan("Project period:").length == 8,
+assert(portfolio.scan("Project period:").length == 11,
        "portfolio cards do not consistently label project periods")
 portfolio_periods.each do |period|
   assert(portfolio.include?(period), "portfolio period is missing: #{period}")
@@ -590,11 +646,10 @@ assert(deformation_portfolio.include?('href="https://arxiv.org/abs/2603.19543"')
 portfolio_teaser_links = portfolio.scan(
   /<a class="archive__item-teaser-link" href="([^"]+)" aria-label="View project: ([^"]+)">/
 )
-assert(portfolio_teaser_links.length == 8,
-       "expected 8 Portfolio teaser links to project details, found #{portfolio_teaser_links.length}")
-portfolio_teaser_links.each do |href, label|
-  assert(href.include?("/portfolio/") && !href.match?(/\.(?:jpe?g|png|gif|webp)\z/i),
-         "Portfolio teaser does not link to a project detail: #{href}")
+project_destinations = portfolio_sitemap_paths + [affordarium_site, stratapose_site, grasp_site]
+assert(portfolio_teaser_links.map(&:first).sort == project_destinations.sort,
+       "each Portfolio teaser must link to its original detail page or its official project site")
+portfolio_teaser_links.each do |_href, label|
   assert(!label.strip.empty?, "Portfolio teaser link has an empty accessible label")
 end
 assert(!portfolio.include?('data-lightbox="portfolio-main"'),
@@ -674,7 +729,7 @@ assert(kv_cache_portfolio.index("int4-rolealign-axes.png") <
        "INT4-RoleAlign axes figure is not placed before the diagnostic results")
 assert(portfolio.index("KV Cache Quantization for Efficient Large Language Model Inference") <
        portfolio.index("Zero-Shot Deformation Reconstruction for Soft Robots"),
-       "KV-cache project is not sorted first in Portfolio")
+       "KV-cache must precede reconstruction in Portfolio")
 
 smart_home_required = [
   "89.1% validation accuracy",
@@ -921,11 +976,23 @@ all_public_html.each do |html|
   assert(html.include?('id="MathJax-script"') == (html == deformation_portfolio), "MathJax must only load where equations need it")
   html.scan(/<video\b[^>]*>/).each do |tag|
     %w[controls playsinline].each { |attr| assert(tag.match?(/\b#{attr}\b/), "demo missing #{attr}") }
-    assert(tag.include?('preload="metadata"') && tag.include?('poster=') && tag.include?('aria-describedby='), "demo must have metadata loading, poster, and caption")
+    expected_preload = [home, portfolio].include?(html) ? 'none' : 'metadata'
+    assert(tag.include?(%{preload="#{expected_preload}"}) && tag.include?('poster=') && tag.include?('aria-describedby='), "demo must have the correct preload behavior, a poster and a caption")
     assert(tag.include?('data-autoplay') && tag.match?(/\bmuted\b/) && tag.match?(/\bloop\b/), "demo must use muted viewport loops")
   end
 end
-assert(portfolio.scan('class="project-row"').length == 8, "all eight projects must remain visible")
+portfolio_rows = portfolio.scan(/<article class="project-row">(.*?)<\/article>/m).flatten
+assert(portfolio_rows.length == 11 && portfolio.include?('11 projects'), "Portfolio must count eight local and three external projects")
+portfolio_sitemap_paths.each do |path|
+  assert(portfolio_rows.any? { |row| row.include?(%{<h2><a href="#{path}">}) }, "original Portfolio project missing: #{path}")
+end
+[grasp_site, affordarium_site, stratapose_site].each do |url|
+  assert(portfolio_rows.count { |row| row.include?(%{<h2><a href="#{url}">}) } == 1, "expected one direct Portfolio entry for #{url}")
+end
+assert(portfolio_teaser_links.first(3).map(&:first) == [affordarium_site, stratapose_site, grasp_site],
+       "Portfolio must sort the three project milestones newest first")
+stratapose_role = 'I designed and implemented the block-stacking system for a Franka Panda, from wrist-camera localization to grasp and placement control. I ran the Gazebo simulations, aligned the robot to the target platform, and used camera footage and gripper readings to trace delays on the real arm.'
+assert([feature, portfolio].all? { |page| page.include?(stratapose_role) }, "preserve the owner's StrataPose attribution")
 assert(deformation_publication.include?('/portfolio/deformation-reconstruction') && wine_publication.include?('/portfolio/wine-quality-analysis'), "publication records must link to project results")
 assert(deformation_portfolio.include?('/publication/2026-05-31-deformation-reconstruction') && wine_portfolio.include?('/publication/2025-06-15-wine-quality-ensemble'), "project pages must link to publication records")
 %w[46.3 58.9 92.3 122.5 746.2].each do |number|
@@ -939,7 +1006,10 @@ all_public_html.each do |html|
   assert(html.include?('class="research-rail"') && html.include?('aria-label="Site pages"'), "narrow profile navigation is missing")
   assert(html.include?('/assets/js/research-motion.js'), "shared motion controller is missing")
 end
-assert(portfolio.scan(/<video\b/).length == 5, "five edited project previews must remain available")
+portfolio_films = %w[affordarium-high-basket.mp4 stratapose-robot4-pick-and-place.mp4 tactile-camera-force.mp4
+                     reconstruction-demo.mp4 exoskeleton-demo.mp4 smart-home/web/demo.mp4 ball-robot/web/demo.mp4 water-robot/web/demo.mp4]
+portfolio_films.each { |path| assert(portfolio.include?(%{/#{path}"}), "missing Portfolio film: #{path}") }
+assert(portfolio.scan(/<video\b/).length == portfolio_films.length, "each Portfolio film must occur once")
 assert(deformation_portfolio.include?('reconstruction-offline.webp') && deformation_portfolio.include?('model-training.webp'), "approved slide pipelines are missing")
 motion = File.read(File.join(ROOT, '_site', 'assets/js/research-motion.js'))
 assert(motion.include?('prefers-reduced-motion') && motion.include?('IntersectionObserver') && motion.include?('state.userPaused'), "preview motion must respect visibility, motion preference and user pause")
@@ -949,7 +1019,9 @@ puts "Visual refinement checks passed."
 all_public_html.each do |html|
   assert(html.include?('data-copy-email="zilang@engineering.upenn.edu"'), "public contact must expose the school email for copying")
   assert(!html.include?('href="mailto:'), "email controls must not navigate to an external mail handler")
-  assert(!html.include?('zilang.chen@outlook.com'), "personal email leaked into generated HTML")
+  owner_addresses = html.scan(/\b(?:zilang[._-]?chen|chen[._-]?zilang|zilang)@[\w.-]+\.[a-z]{2,}\b/i)
+  assert(owner_addresses.all? { |address| address.casecmp("zilang@engineering.upenn.edu").zero? },
+         "owner contact must use the public school email")
   assert(!html.include?('陈梓浪'), "Chinese name remains in the public page")
 end
 assert(kv_cache_portfolio.include?('id="kv-pipeline"') && kv_cache_portfolio.include?('Fixed artifacts'), "responsive KV pipeline is missing")
@@ -959,6 +1031,7 @@ puts "Design polish and contact checks passed."
 
 # One continuous collection with city-level locations replaces annual/Galaxy views.
 photo_items = photo_albums.flat_map { |album| album.fetch('photos') }
+assert(!photography.match?(/no locations? recorded|photo-unlocated-label/i), "individual photographs must not carry missing-location boilerplate")
 assert(!photo_items.empty?, "photography collection must contain actual photos")
 ids = photo_items.map { |item| item.fetch('id') }
 assert(ids.uniq.length == ids.length, "duplicate photograph IDs")

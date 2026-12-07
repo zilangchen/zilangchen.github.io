@@ -4,7 +4,9 @@ collection: publications
 category: conferences
 permalink: /publication/2025-06-15-wine-quality-ensemble
 excerpt: 'A unified, leakage-free comparison of Random Forest, Gradient Boosting, XGBoost, LightGBM, and CatBoost on 6,497 Vinho Verde samples. Gradient Boosting achieved the highest weighted F1 scores, while Random Forest offered the strongest accuracy–efficiency trade-off.'
-date: 2025-07-12
+date: 2025-09-15
+publication_date_label: 'Published online'
+last_modified_at: 2026-12-06
 venue: 'IPMLP 2025'
 venue_note: 'Proceedings published by ACM'
 status: published
@@ -78,6 +80,8 @@ The paper documents the preprocessing protocol, hyperparameter search spaces, fe
 - **Conference**: The 2nd International Conference on Image Processing, Machine Learning, and Pattern Recognition (IPMLP 2025), Kunming, China.
 - **Proceedings pages**: 162–170.
 - **Conference date**: July 12–13, 2025.
+- **Print publication**: July 12, 2025.
+- **Online publication**: September 15, 2025. [Crossref publication record](https://api.crossref.org/works/10.1145/3759928.3759955)
 - **DOI**: [10.1145/3759928.3759955](https://doi.org/10.1145/3759928.3759955).
 
 </details>
