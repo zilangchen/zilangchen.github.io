@@ -104,6 +104,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
+{% unless page.gallery == false %}
 <!-- Full-resolution project figures, with keyboard focus managed by a native dialog. -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -177,6 +178,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+{% endunless %}
 <script defer src="{{ '/assets/js/research-motion.js' | relative_url }}"></script>
 {% if page.photo_map %}
 <script defer src="{{ '/assets/lib/leaflet/leaflet.js' | relative_url }}"></script>

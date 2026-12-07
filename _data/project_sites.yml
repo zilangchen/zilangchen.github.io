@@ -1,15 +1,8 @@
 # Dates sort the public project milestones alongside the local Portfolio entries.
 - key: grasp
-  title: Camera-Based Liquid-Crystal Tactile Sensing
-  external_url: https://zilangchen.github.io/grasp-tactile-manipulation/
-  date: 2026-11-28 00:00:00 Z
-  period: Ongoing
-  projects: [Penn GRASP Lab, Tactile manipulation]
-  preview_video: /images/home/tactile-camera-force.mp4
-  preview_poster: /images/home/tactile-camera-force.webp
-  preview_alt: Simulated fingertip contact. The camera view shows the grid bending and changing color. In the force field, color shows pressure and arrows show shear.
-  index_summary: In simulation, I compare how a grasping policy performs with a full pressure map, net force, or added shear. For the bench setup, the housing parts have been printed and the camera has captured its first test image.
-  index_role: I work on fingertip sensing and design grasping experiments with simulated tactile feedback.
+  title: Tactile Manipulation
+  affiliation: Penn GRASP Lab
+  status: In progress
 
 - key: affordarium
   title: Affordarium
