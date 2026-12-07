@@ -451,3 +451,10 @@
 
 ### 2026-12-06 19:19 EST | Active navigation tab
 - Added a background to the current desktop navigation tab using the existing theme colors. Verified the rendered Overview tab in light and dark mode and opened the StrataPose section locally. Production `make check` passed.
+
+### 2026-12-06 19:55 EST | Current robotics projects, publication records and responsive layout
+- Added the Penn GRASP tactile research to the homepage and web CV. The homepage and Portfolio link directly to the GRASP, Affordarium and StrataPose project sites. Kept the owner's description of the Panda design, simulation and real-arm alignment on the personal site. The credited Affordarium clip shows 70.0 to 83.2 seconds of the team's field recording.
+- Updated the IROS paper from acceptance to its IEEE proceedings record (September 2026, pp. 6515–6522) and distinguished the ACM paper's online publication date from the conference dates. Replaced the personal phone literals in the website checks with a format-based check.
+- Made the desktop navigation and outer content area fluid, fixed long DOI wrapping on narrow CV screens and provided contacts on mobile. Removed the redundant missing-location labels while retaining the gallery, filters and map. The 210 local photo identities matched the catalog.
+- Production make check passed all five site suites and six location tests. Chrome verified the five main pages at 320, 390, 844, 1280 and 1920 px without horizontal overflow. Mobile touch tests covered navigation, theme, email copy, video, map, filters and photo viewer. Keyboard, rotated layouts and no-JavaScript navigation/gallery fallbacks were exercised in separate browser checks.
+- Local personal-site preview only. The separate GRASP project is available from its own GitHub Pages repository; its bilingual interaction and video were checked anonymously after deployment.

@@ -1,0 +1,35 @@
+# Dates sort the public project milestones alongside the local Portfolio entries.
+- key: grasp
+  title: Camera-Based Liquid-Crystal Tactile Sensing
+  external_url: https://zilangchen.github.io/grasp-tactile-manipulation/
+  date: 2026-11-28 00:00:00 Z
+  period: Ongoing
+  projects: [Penn GRASP Lab, Tactile manipulation]
+  index_image: /images/portfolio/grasp-tactile-field.webp
+  index_alt: Simulated liquid-crystal strain and displacement under normal and shear loads.
+  index_summary: In simulation, I compare how a grasping policy performs with a full pressure map, net force, or added shear. For the bench setup, the housing parts have been printed and the camera has captured its first test image.
+  index_role: I work on fingertip sensing and design grasping experiments with simulated tactile feedback.
+
+- key: affordarium
+  title: Affordarium
+  external_url: https://zilangchen.github.io/affordarium/
+  date: 2026-12-06 00:00:00 Z
+  period: Fall 2026
+  projects: [MEAM 5100, Mobile manipulation]
+  index_summary: Our mecanum robot picked up a foam cube, carried it up the ramp and pushed it into the high basket in an 83-second run on the competition field.
+  team: Zilang Chen, Xi Chen and Hengrun Zhao
+  preview_video: /images/home/affordarium-high-basket.mp4
+  preview_poster: /images/home/affordarium-high-basket.webp
+  preview_alt: R6 sets the cube down on the deck and pushes it into the red high basket.
+  film_source: https://zilangchen.github.io/affordarium/real-car.html#real-high-basket
+
+- key: stratapose
+  title: StrataPose
+  external_url: https://zilangchen.github.io/stratapose/
+  date: 2026-12-01 22:53:15 Z
+  period: Fall 2026
+  projects: [MEAM 5200, Team 5]
+  index_image: /images/home/stratapose-robot4.webp
+  index_alt: Robot 4 holds an AprilTag-marked cube over the blue goal platform.
+  index_summary: In a hardware trial, the Panda picked up two cubes and placed them side by side on the goal platform.
+  index_role: I designed and implemented the block-stacking system for a Franka Panda, from wrist-camera localization to grasp and placement control. I ran the Gazebo simulations, aligned the robot to the target platform, and used camera footage and gripper readings to trace delays on the real arm.

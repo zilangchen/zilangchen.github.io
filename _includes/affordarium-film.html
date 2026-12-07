@@ -1,0 +1,9 @@
+<figure class="affordarium-film">
+  <video controls muted loop playsinline data-autoplay preload="metadata" width="960" height="540"
+         poster="{{ include.project.preview_poster | relative_url }}" aria-label="{{ include.project.preview_alt | escape }}"
+         aria-describedby="{{ include.caption_id }}">
+    <source src="{{ include.project.preview_video | relative_url }}" type="video/mp4">
+    <a href="{{ include.project.preview_video | relative_url }}">Watch the high-basket excerpt</a>.
+  </video>
+  <figcaption id="{{ include.caption_id }}">13.2 s excerpt of the <a href="{{ include.project.film_source }}">Affordarium field film</a> by {{ include.project.team }} · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.</figcaption>
+</figure>

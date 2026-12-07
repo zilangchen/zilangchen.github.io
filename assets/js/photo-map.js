@@ -30,14 +30,10 @@
     const markers = new Map();
     root.querySelector('.photo-filters').hidden = false;
     root.querySelector('.photo-location-filters').hidden = false;
-    photos.forEach(photo => { photo.card.querySelector('.photo-unlocated-label').hidden = Boolean(photo.point); });
 
     function yearPhotos() { return photos.filter(photo => year === 'all' || photo.year === year); }
     function updateMapNotice() {
-      const hasPoints = yearPhotos().some(photo => photo.point);
-      notice.textContent = unlocated || !hasPoints
-        ? 'No locations recorded for this selection. The photographs are available below.'
-        : tileError ? 'Some map details could not load. Photo markers and the collection below are still available.' : '';
+      notice.textContent = tileError ? 'Some map details could not load. Photo markers and the collection below are still available.' : '';
       notice.hidden = !notice.textContent;
     }
     function renderGallery() {
@@ -48,7 +44,7 @@
         photo.card.hidden = !show;
         if (show) { visible++; if (photo.point) located++; }
       });
-      const suffix = placeIds ? ' · selected place' : unlocated ? ' · no location recorded' : ` · ${located} on the map · ${visible - located} without location`;
+      const suffix = placeIds ? ' · selected place' : located ? ` · ${located} on the map` : '';
       root.querySelector('#photo-count').textContent = `${visible} ${visible === 1 ? 'photograph' : 'photographs'}${suffix}`;
       root.querySelector('.photo-empty').hidden = visible !== 0;
       unlocatedButton.setAttribute('aria-pressed', String(unlocated));
@@ -56,6 +52,7 @@
       yearButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.year === year)));
     }
     function updateMinimumZoom() {
+      if (mapSection.hidden) return;
       const size = map.getSize();
       // A single, non-wrapping world must cover both dimensions of the frame.
       const worldSize = map.getPixelWorldBounds(0).getSize();
@@ -73,19 +70,15 @@
       map.setMinZoom(minZoom);
       if (group && !needsZoom) rebuildClusters();
     }
-    function fitCurrentLocations() {
-      if (!map) return;
-      const points = yearPhotos().filter(photo => photo.point).map(photo => [photo.point.latitude, photo.point.longitude]);
-      if (points.length) {
-        const bounds = L.latLngBounds(points);
-        map.fitBounds(bounds, {paddingTopLeft: [32, 64], paddingBottomRight: [32, 32], maxZoom: 5, animate: false});
-      } else map.setView([24, 0], map.getMinZoom(), {animate: false});
-    }
     function refreshMap() {
-      if (!group) return;
+      const mapped = yearPhotos().filter(photo => photo.point);
+      mapSection.hidden = unlocated || !mapped.length;
+      if (mapSection.hidden || !group) return;
+      map.invalidateSize({pan: false});
       group.clearLayers();
-      group.addLayers(yearPhotos().filter(photo => photo.point && !unlocated).map(photo => markers.get(photo.id)));
-      fitCurrentLocations();
+      group.addLayers(mapped.map(photo => markers.get(photo.id)));
+      const bounds = L.latLngBounds(mapped.map(photo => [photo.point.latitude, photo.point.longitude]));
+      map.fitBounds(bounds, {paddingTopLeft: [32, 64], paddingBottomRight: [32, 32], maxZoom: 5, animate: false});
       updateMapNotice();
     }
     yearButtons.forEach(button => button.addEventListener('click', () => {
@@ -103,9 +96,10 @@
     mapSection.hidden = false;
     if (!window.L || !window.L.markerClusterGroup) {
       root.querySelector('#photo-map').hidden = true;
-      root.querySelector('[data-map-reset]').hidden = true;
+      root.querySelector('.photo-map-bottom').hidden = true;
       notice.textContent = 'The map could not load. All photographs are available below.';
       notice.hidden = false;
+      refreshMap();
       return;
     }
     const L = window.L;

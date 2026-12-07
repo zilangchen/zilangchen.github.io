@@ -51,14 +51,18 @@ html[data-theme="dark"] {
 .profile-home .research-section-heading { margin-bottom: 28px; align-items: end; }
 .profile-home .research-section-heading h2 { font-size: 34px; margin: 0; }
 .profile-home .research-feature { padding: 32px; border: 0; border-radius: 18px; background: var(--wash-teal); margin-bottom: 24px; gap: 26px; }
-.profile-home .research-feature:first-of-type .project-figure { grid-column: 1 / -1; margin: 0 !important; }
-.profile-home .research-feature:first-of-type .research-feature__copy { grid-column: 1 / -1; }
-.profile-home .research-feature:first-of-type .research-feature__copy h3 { max-width: 850px; }
-.profile-home .research-feature:first-of-type .project-figure > a { padding: 20px; }
+.profile-home #deformation-research .project-figure { grid-column: 1 / -1; margin: 0 !important; }
+.profile-home #deformation-research .research-feature__copy { grid-column: 1 / -1; }
+.profile-home #deformation-research .research-feature__copy h3 { max-width: 850px; }
+.profile-home #deformation-research .project-figure > a { padding: 20px; }
+.profile-home #grasp-tactile { grid-template-columns: minmax(0, 1fr); }
+.profile-home .tactile-field { margin: 0; max-width: none; }
+.tactile-field a, .tactile-field img { display: block; width: 100%; }
+.tactile-field img { height: auto; }
 .profile-home .research-feature h3 { font-size: 30px; }
 .profile-home .research-feature .research-eyebrow { font-size: 14px; letter-spacing: .08em; }
 .profile-home .research-result { color: var(--tone-teal); }
-.profile-home .research-feature:nth-of-type(2) .research-result { color: var(--site-accent); }
+.profile-home #kv-research .research-result { color: var(--site-accent); }
 .research-feature .research-links a, .project-index .project-row__link { display: inline-flex; gap: 12px; align-items: center; min-height: 44px; font-weight: 650; }
 .profile-home .cache-visual { background: var(--site-raised); padding: 28px 24px 0; border: 0; }
 .profile-home .cache-visual .cache-visual__number { color: var(--site-accent); }
@@ -89,10 +93,17 @@ html[data-theme="dark"] {
 .profile-home .engineering-card:hover, .profile-home .engineering-card:focus-visible { border-color: var(--site-accent); text-decoration: none; }
 .engineering-card:hover h3, .engineering-card:focus-visible h3 { color: var(--site-accent); }
 
-.engineering-section #stratapose { scroll-margin-top: 110px; margin: 0 0 26px; }
-.profile-home .stratapose-card {
+.engineering-features {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 1.6vw, 24px);
+  margin-bottom: 26px;
+}
+.engineering-features > article { min-width: 0; scroll-margin-top: 110px; }
+.profile-home .system-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   overflow: hidden;
   color: var(--global-text-color);
   background: var(--site-raised);
@@ -101,17 +112,21 @@ html[data-theme="dark"] {
   text-decoration: none;
 }
 .profile-home .stratapose-card:hover { color: var(--global-text-color); text-decoration: none; }
-.stratapose-card .stratapose-photo { position: relative; margin: 0; overflow: hidden; min-width: 0; }
+.stratapose-card .stratapose-photo { position: relative; margin: 0; overflow: hidden; aspect-ratio: 16 / 9; }
 .stratapose-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
 .stratapose-photo figcaption {
   position: absolute; inset: auto 0 0; margin: 0; padding: 36px 20px 15px;
   color: white; background: linear-gradient(transparent, rgba(9, 18, 28, .72));
   font-size: 13px; font-weight: 550; line-height: 1.35; text-align: left;
 }
-.stratapose-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(23px, 3vw, 44px); }
-.stratapose-copy .stratapose-credit { color: var(--site-accent); font-size: 14px; font-weight: 600; margin: 0 0 10px; }
-.stratapose-copy #stratapose-title { color: var(--global-text-color); font-size: clamp(35px, 4vw, 53px); line-height: 1.02; letter-spacing: -.047em; margin: 0 0 15px; }
-.stratapose-copy .stratapose-description { margin: 0; max-width: 41ch; font-size: 18px; line-height: 1.5; }
+.affordarium-film { margin: 0; }
+.system-card .affordarium-film video { display: block; width: 100%; height: auto; border-radius: 0; }
+.system-card .affordarium-film figcaption { padding: 10px 20px 0; color: var(--site-muted); font-size: 13px; line-height: 1.45; }
+.system-copy { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: clamp(20px, 2vw, 28px); }
+.system-copy .system-credit { color: var(--site-accent); font-size: 14px; font-weight: 600; margin: 0 0 10px; }
+.system-copy h3 { color: var(--global-text-color); font-size: clamp(30px, 3vw, 42px); line-height: 1.05; letter-spacing: -.047em; margin: 0 0 15px; }
+.system-copy h3 a { color: inherit; }
+.system-copy .system-description { margin: 0; max-width: 45ch; font-size: 18px; line-height: 1.5; }
 .stratapose-measure {
   display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 14px;
   border-top: 1px solid var(--global-border-color); margin: 22px 0 0; padding: 17px 0 0;
@@ -120,14 +135,14 @@ html[data-theme="dark"] {
 .stratapose-delay small { font-size: .7em; font-weight: 500; }
 .stratapose-measure-label { display: block; margin-top: 3px; font-size: 13px; color: var(--site-muted); line-height: 1.4; }
 .stratapose-measure > img { width: 29%; max-width: 128px; height: auto; }
-.stratapose-link { display: inline-flex; align-items: center; gap: .5em; font-size: 16px; font-weight: 650; line-height: 1.4; margin-top: 24px; color: var(--site-accent); }
-.stratapose-card:hover .stratapose-link, .stratapose-card:focus-visible .stratapose-link { text-decoration: underline; text-underline-offset: .2em; }
+.system-link { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; padding-top: 14px; margin-top: auto; font-size: 16px; font-weight: 650; color: var(--site-accent); }
+.stratapose-card:hover .system-link, .stratapose-card:focus-visible .system-link { text-decoration: underline; text-underline-offset: .2em; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .stratapose-photo > img, .stratapose-link > span,
+  .stratapose-photo > img, .system-link > span,
   .engineering-visual > img, .engineering-copy h3 > span { transition: transform .28s ease-out; }
   .stratapose-card:hover .stratapose-photo > img,
   .engineering-card:hover .engineering-visual:not(.engineering-visual--cad) > img { transform: scale(1.025); }
-  .stratapose-card:hover .stratapose-link > span,
+  .stratapose-card:hover .system-link > span,
   .engineering-card:hover .engineering-copy h3 > span { transform: translate(2px, -2px); }
 }
 @media (min-width: 621px) and (max-width: 880px) {
@@ -135,13 +150,13 @@ html[data-theme="dark"] {
   .profile-home .engineering-card { grid-template-columns: minmax(160px, 34%) 1fr; grid-template-rows: 1fr; }
   .engineering-copy { align-self: center; }
 }
+@media (max-width: 1000px) {
+  .engineering-features { grid-template-columns: 1fr; }
+}
 @media (max-width: 740px) {
-  .profile-home .stratapose-card { grid-template-columns: 1fr; }
-  .stratapose-photo { aspect-ratio: 16 / 10; }
-  .stratapose-copy { padding: 22px 20px 24px; }
-  .stratapose-copy .stratapose-description { font-size: 17px; }
+  .system-copy { padding: 22px 20px 24px; }
+  .system-copy .system-description { font-size: 17px; }
   .stratapose-measure { margin-top: 17px; padding-top: 13px; }
-  .stratapose-link { margin-top: 18px; }
 }
 
 .profile-home .profile-publication { padding: 24px 0; }
@@ -166,6 +181,7 @@ html[data-theme="dark"] {
 .project-index .project-row__media > a { min-height: 44px; }
 .project-index .project-row__media img, .project-index .project-row__media video { height: 290px; border-radius: 10px; background: var(--site-raised); }
 .project-index .project-row__media figcaption { font-size: 17px; }
+.project-index .project-row__media .tactile-index-image { height: auto; object-fit: contain; }
 .project-index .research-eyebrow { font-size: 14px; letter-spacing: .07em; }
 .project-index .project-row h2 { font-size: 28px; }
 .project-number { display: inline-block; font-size: 16px; color: var(--site-muted); padding-bottom: 14px; font-variant-numeric: tabular-nums; }

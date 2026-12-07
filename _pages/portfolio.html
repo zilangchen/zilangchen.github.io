@@ -5,23 +5,34 @@ title: "Portfolio"
 permalink: /portfolio/
 author_profile: false
 ---
+{% assign sorted_portfolio = site.portfolio | concat: site.data.project_sites | sort: "date" | reverse %}
 <div class="research-project project-index">
-<header class="index-header"><p class="research-eyebrow">{{ site.portfolio.size }} projects · Research &amp; engineering</p><h1>Portfolio</h1><p>From sensing and model training to building and testing robotic systems.</p><div class="research-links"><a href="/cv/">Experience &amp; CV</a><a href="https://scholar.google.com/citations?user=zOJdQf0AAAAJ&amp;hl=en">Google Scholar ↗</a></div></header>
+<header class="index-header"><p class="research-eyebrow">{{ sorted_portfolio.size }} projects · Research &amp; engineering</p><h1>Portfolio</h1><p>From sensing and model training to building and testing robotic systems.</p><div class="research-links"><a href="/cv/">Experience &amp; CV</a><a href="https://scholar.google.com/citations?user=zOJdQf0AAAAJ&amp;hl=en">Google Scholar ↗</a></div></header>
 <div class="project-list">
-{% assign sorted_portfolio = site.portfolio | sort: "date" | reverse %}
 {% for post in sorted_portfolio %}
+{% if post.external_url %}
+  {% assign project_href = post.external_url %}
+{% else %}
+  {% assign project_href = post.url | relative_url %}
+{% endif %}
 <article class="project-row">
 <div class="project-row__media">
 {% if post.url contains 'kv-cache' %}
-<a class="archive__item-teaser-link" href="{{ post.url | relative_url }}" aria-label="View project: {{ post.title | escape }}">{% include kv-index-visual.html %}</a>
+<a class="archive__item-teaser-link" href="{{ project_href }}" aria-label="View project: {{ post.title | escape }}">{% include kv-index-visual.html %}</a>
 {% elsif post.preview_video %}
-<figure><video controls muted loop playsinline data-autoplay preload="metadata" poster="{{ post.preview_poster | relative_url }}" aria-label="{{ post.preview_alt | escape }}" aria-describedby="preview-caption-{{ forloop.index }}"><source src="{{ post.preview_video | relative_url }}" type="video/mp4"></video><figcaption id="preview-caption-{{ forloop.index }}">{{ post.preview_alt }} · Muted loop.</figcaption></figure>
-<a class="archive__item-teaser-link" href="{{ post.url | relative_url }}" aria-label="View project: {{ post.title | escape }}">View project <span aria-hidden="true">→</span></a>
+{% if post.film_source %}
+{% include affordarium-film.html project=post caption_id="portfolio-basket-caption" %}
 {% else %}
-<a class="archive__item-teaser-link" href="{{ post.url | relative_url }}" aria-label="View project: {{ post.title | escape }}"><img src="{{ post.index_image | relative_url }}" alt="{{ post.index_alt | escape }}" width="640" height="400" loading="lazy" decoding="async"></a>
+<figure><video controls muted loop playsinline data-autoplay preload="metadata" poster="{{ post.preview_poster | relative_url }}" aria-label="{{ post.preview_alt | escape }}" aria-describedby="preview-caption-{{ forloop.index }}"><source src="{{ post.preview_video | relative_url }}" type="video/mp4"></video><figcaption id="preview-caption-{{ forloop.index }}">{{ post.preview_alt }} · Muted loop.</figcaption></figure>
+{% endif %}
+<a class="archive__item-teaser-link" href="{{ project_href }}" aria-label="View project: {{ post.title | escape }}">View project <span aria-hidden="true">→</span></a>
+{% else %}
+<a class="archive__item-teaser-link" href="{{ project_href }}" aria-label="View project: {{ post.title | escape }}"><img src="{{ post.index_image | relative_url }}" alt="{{ post.index_alt | escape }}" {% if post.key == 'grasp' %}class="tactile-index-image" width="1575" height="585"{% else %}width="640" height="400"{% endif %} loading="lazy" decoding="async"></a>
 {% endif %}
 </div>
-<div><span class="project-number" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span><p class="research-eyebrow">{{ post.projects | join: " · " }}</p><h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2><p>{{ post.index_summary }}</p><p class="project-row__role"><strong>My work.</strong> {{ post.index_role }}</p><p class="project-row__period">Project period: {{ post.period }}</p><a class="project-row__link" href="{{ post.url | relative_url }}">Explore project <span aria-hidden="true">→</span></a></div>
+<div><span class="project-number" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span><p class="research-eyebrow">{{ post.projects | join: " · " }}</p><h2><a href="{{ project_href }}">{{ post.title }}</a></h2><p>{{ post.index_summary }}</p>
+{% if post.team %}<p class="project-row__role"><strong>Team.</strong> {{ post.team }}.</p>{% else %}<p class="project-row__role"><strong>My work.</strong> {{ post.index_role }}</p>{% endif %}
+<p class="project-row__period">Project period: {{ post.period }}</p><a class="project-row__link" href="{{ project_href }}">Explore project <span aria-hidden="true">→</span></a></div>
 </article>
 {% endfor %}
 </div></div>

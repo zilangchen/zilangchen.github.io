@@ -12,7 +12,7 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
       <p class="research-eyebrow">Robotics · Sensing · Learning</p>
       <h1>Zilang Chen</h1>
       <p class="profile-affiliation">M.S.E. in Mechanical Engineering and Applied Mechanics<br>University of Pennsylvania</p>
-      <p>I work across tactile sensing, deep learning, and robotic systems. My experience spans data collection, model training and evaluation, hardware prototyping, and efficient LLM inference.</p>
+      <p>At Penn’s GRASP Lab, I work on a camera-based liquid-crystal fingertip and study how simulated tactile feedback can guide a robotic grasp. In earlier projects, I built robotic prototypes, collected sensor data to train and evaluate soft-robot reconstruction models, and studied how to reduce memory use during LLM inference.</p>
       <p class="profile-hero__purpose">I want to build robots that use sensory feedback to manipulate more reliably, adapt to changing conditions, and recover from mistakes.</p>
       <nav class="research-links contact-links profile-mobile-links" aria-label="Profile links">
         {% include email-contact.html %}
@@ -36,9 +36,23 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
       <div><span class="section-index" aria-hidden="true">01</span><h2 id="selected-title">Selected Research</h2></div>
       <a href="{{ '/portfolio/' | relative_url }}">View all projects <span aria-hidden="true">↗</span></a>
     </div>
-    <article class="research-feature">
+    {% assign tactile = site.data.project_sites | where: "key", "grasp" | first %}
+    <article class="research-feature" id="grasp-tactile">
       <div class="research-feature__copy">
-        <p class="research-eyebrow">IROS 2026 · Accepted · Second author</p>
+        <p class="research-eyebrow">Penn GRASP Lab · Ongoing research</p>
+        <h3><a href="{{ tactile.external_url }}">{{ tactile.title }}</a></h3>
+        <p>{{ tactile.index_summary }}</p>
+        <p class="research-role"><strong>My work.</strong> {{ tactile.index_role }}</p>
+        <div class="research-links"><a href="{{ tactile.external_url }}">Explore project <span aria-hidden="true">↗</span></a></div>
+      </div>
+      <figure class="research-feature__visual tactile-field">
+        <a href="{{ tactile.external_url }}"><img src="{{ tactile.index_image | relative_url }}" width="1575" height="585" alt="{{ tactile.index_alt | escape }}" loading="lazy" decoding="async"></a>
+        <figcaption>Finite-element simulation under normal and shear loads. The strain and displacement fields are uncalibrated.</figcaption>
+      </figure>
+    </article>
+    <article class="research-feature" id="deformation-research">
+      <div class="research-feature__copy">
+        <p class="research-eyebrow">IROS 2026 · Published · Second author</p>
         <h3><a href="{{ '/portfolio/deformation-reconstruction' | relative_url }}">Zero-Shot Deformation Reconstruction for Soft Robots</a></h3>
         <p>Estimating a soft robot’s changing shape from a flexible sensor array, without camera input during inference.</p>
         <figure class="home-demo">
@@ -50,12 +64,12 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
         <figcaption id="home-demo-caption">The same motion, captured and reconstructed in sync. <span>20 s · silent</span></figcaption>
       </figure>
         <p class="research-role"><strong>My work.</strong> Sensor acquisition software, experimental data collection, geometric preprocessing, model training, and evaluation.</p>
-        <p class="research-result">4.7° bending / 4.9° twisting mean angle error <span>· reported in the paper</span></p>
-        <div class="research-links"><a href="{{ '/portfolio/deformation-reconstruction' | relative_url }}">Explore project <span aria-hidden="true">→</span></a><a href="https://arxiv.org/abs/2603.19543">Paper <span aria-hidden="true">↗</span></a></div>
+        <p class="research-result">4.7° bending / 4.9° twisting mean angle error <span>· reported in the arXiv preprint</span></p>
+        <div class="research-links"><a href="{{ '/portfolio/deformation-reconstruction' | relative_url }}">Explore project <span aria-hidden="true">→</span></a><a href="https://doi.org/10.1109/IROS61738.2026.11776700">IEEE Xplore <span aria-hidden="true">↗</span></a><a href="https://arxiv.org/abs/2603.19543">arXiv preprint <span aria-hidden="true">↗</span></a></div>
       </div>
       <figure class="project-figure"><a href="/images/presentation/reconstruction-inference.webp" data-lightbox="gallery"><img src="/images/presentation/reconstruction-inference.webp" width="1773" height="405" alt="Sensor-to-cage reconstruction pipeline" loading="lazy" decoding="async"></a><figcaption>Sensor measurements become cage motion and reconstructed geometry. <span class="figure-hint">Click to enlarge.</span></figcaption></figure>
     </article>
-    <article class="research-feature">
+    <article class="research-feature" id="kv-research">
       <figure class="research-feature__visual cache-visual">
         <p class="cache-visual__title">Less storage for the KV cache</p>
         <p class="cache-visual__number">73.4<span>%</span><small>reduction vs. FP16 (approx.)</small></p>
@@ -78,24 +92,37 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
 
   <section class="research-section engineering-section" aria-labelledby="engineering-title">
     <div class="research-section-heading"><div><span class="section-index" aria-hidden="true">02</span><h2 id="engineering-title">Building Robotic Systems</h2></div><span>From sensing to working prototypes</span></div>
+    {% assign affordarium = site.data.project_sites | where: "key", "affordarium" | first %}
+    {% assign stratapose = site.data.project_sites | where: "key", "stratapose" | first %}
+    <div class="engineering-features">
+    <article id="affordarium" class="system-card" aria-labelledby="affordarium-title">
+      {% include affordarium-film.html project=affordarium caption_id="home-basket-caption" %}
+      <div class="system-copy">
+        <p class="system-credit">MEAM 5100 · Penn Engineering</p>
+        <h3 id="affordarium-title"><a href="{{ affordarium.external_url }}">{{ affordarium.title }}</a></h3>
+        <p class="system-description">{{ affordarium.index_summary }}</p>
+        <a class="system-link" href="{{ affordarium.external_url }}">Explore project <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
     <article id="stratapose" aria-labelledby="stratapose-title">
-      <a class="stratapose-card" href="https://zilangchen.github.io/stratapose/" aria-labelledby="stratapose-title stratapose-link">
+      <a class="system-card stratapose-card" href="{{ stratapose.external_url }}" aria-labelledby="stratapose-title stratapose-link">
         <figure class="stratapose-photo">
-          <img src="{{ '/images/home/stratapose-robot4.webp' | relative_url }}" width="1024" height="768" alt="Robot 4 holds an AprilTag-marked cube over the blue goal platform." loading="lazy" decoding="async">
+          <img src="{{ stratapose.index_image | relative_url }}" width="1024" height="768" alt="{{ stratapose.index_alt | escape }}" loading="lazy" decoding="async">
           <figcaption>Robot 4 at the goal platform</figcaption>
         </figure>
-        <div class="stratapose-copy">
-          <p class="stratapose-credit">MEAM 5200 · Team 5</p>
-          <h3 id="stratapose-title">StrataPose</h3>
-          <p class="stratapose-description">I designed and implemented the block-stacking system for a Franka Panda, from wrist-camera localization to grasp and placement control. I ran the Gazebo simulations, aligned the robot to the target platform, and used camera footage and gripper readings to trace delays on the real arm.</p>
+        <div class="system-copy">
+          <p class="system-credit">MEAM 5200 · Team 5</p>
+          <h3 id="stratapose-title">{{ stratapose.title }}</h3>
+          <p class="system-description">{{ stratapose.index_role }}</p>
           <div class="stratapose-measure">
             <div><span class="stratapose-delay">23.93 <small>s</small></span><span class="stratapose-measure-label">Open request to finger motion</span></div>
             <img src="{{ '/images/home/stratapose-finger-spacing.png' | relative_url }}" width="128" height="48" alt="Finger spacing stayed level, then rose sharply." loading="lazy" decoding="async">
           </div>
-          <span class="stratapose-link" id="stratapose-link">Explore project <span aria-hidden="true">↗</span></span>
+          <span class="system-link" id="stratapose-link">Explore project <span aria-hidden="true">↗</span></span>
         </div>
       </a>
     </article>
+    </div>
     <div class="engineering-grid">
       <article>
         <a class="engineering-card" href="{{ '/portfolio/climbing-hand-exo' | relative_url }}" aria-labelledby="exo-card-title">

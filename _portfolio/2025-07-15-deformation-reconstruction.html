@@ -15,7 +15,9 @@ homepage_order: 1
 homepage_excerpt: "A flexible piezoresistive array drives a 3D Gaussian model that reconstructs deformation on unseen soft robots without camera input during inference."
 homepage_role: "I co-designed the acquisition protocol, collected and processed the experimental data, handled quality control, helped connect the pipeline, ran the evaluation, and prepared figures and manuscript sections."
 links:
-  - label: Paper (IEEE/RSJ IROS 2026, Accepted)
+  - label: IEEE Xplore (IROS 2026)
+    url: https://doi.org/10.1109/IROS61738.2026.11776700
+  - label: arXiv preprint
     url: https://arxiv.org/abs/2603.19543
 projects:
   - Soft Robotics
@@ -52,9 +54,9 @@ preview_alt: "Synchronized soft-robot reconstruction"
     <p class="research-eyebrow">Soft robotics · Tactile sensing · Deep learning</p>
     <h1>Zero-Shot Deformation Reconstruction for Soft Robots</h1>
     <p class="project-deck">Estimating a soft robot’s changing shape from touch,<br class="desktop-break"> when a camera cannot see it.</p>
-    <p class="project-venue">Accepted to IEEE/RSJ IROS 2026 <span>· Second author</span></p>
+    <p class="project-venue">Published in IEEE/RSJ IROS 2026 <span>· Second author</span></p>
     <p class="project-meta">University of Notre Dame · ISURE Summer Research Program<br><strong>Project period:</strong> Jul 2025 – Sep 2025</p>
-    <nav class="research-links" aria-label="Project resources"><a class="research-button" href="https://arxiv.org/abs/2603.19543">Read paper <span aria-hidden="true">↗</span></a><a href="#contributions">My contributions <span aria-hidden="true">↓</span></a><a href="#technical-details">Technical details <span aria-hidden="true">↓</span></a></nav>
+    <nav class="research-links" aria-label="Project resources"><a class="research-button" href="https://doi.org/10.1109/IROS61738.2026.11776700">IEEE Xplore <span aria-hidden="true">↗</span></a><a href="#contributions">My contributions <span aria-hidden="true">↓</span></a><a href="#technical-details">Technical details <span aria-hidden="true">↓</span></a></nav>
   </header>
 
   <figure class="project-demo">
@@ -110,7 +112,7 @@ preview_alt: "Synchronized soft-robot reconstruction"
   </section>
 
   <section class="project-section" aria-labelledby="results-title">
-    <p class="research-eyebrow">Reported in the paper</p><h2 id="results-title">Reconstruction on unseen soft robots</h2>
+    <p class="research-eyebrow">Reported in the arXiv preprint</p><h2 id="results-title">Reconstruction on unseen soft robots</h2>
     <div class="result-grid">
       <div><strong>4.7°</strong><span>Mean bending angle error</span></div>
       <div><strong>4.9°</strong><span>Mean twisting angle error</span></div>
@@ -129,7 +131,7 @@ preview_alt: "Synchronized soft-robot reconstruction"
 
   <section id="technical-details" class="project-section" aria-labelledby="paper-title">
     <p class="research-eyebrow">Read further</p><h2 id="paper-title">Paper &amp; technical details</h2>
-    <div class="paper-record"><h3>Zero-Shot Deformation Reconstruction for Soft Robots Using a Flexible Sensor Array and Cage-Based 3D Gaussian Modeling</h3><p>Linrui Shou, <strong>Zilang Chen</strong>, Wenjia Xu, Yiyue Luo, and Tingyu Cheng</p><p>Accepted to IEEE/RSJ IROS 2026 · June 16, 2026</p><div class="research-links"><a href="https://arxiv.org/abs/2603.19543">Read manuscript <span aria-hidden="true">↗</span></a><a href="{{ '/publication/2026-05-31-deformation-reconstruction' | relative_url }}">Publication record <span aria-hidden="true">→</span></a></div></div>
+    <div class="paper-record"><h3>Zero-Shot Deformation Reconstruction for Soft Robots Using a Flexible Sensor Array and Cage-Based 3D Gaussian Modeling</h3><p>Linrui Shou, <strong>Zilang Chen</strong>, Wenjia Xu, Yiyue Luo, and Tingyu Cheng</p><p>IEEE/RSJ IROS 2026 proceedings · September 2026 · pp. 6515–6522</p><div class="research-links"><a href="https://doi.org/10.1109/IROS61738.2026.11776700">IEEE Xplore <span aria-hidden="true">↗</span></a><a href="https://arxiv.org/abs/2603.19543">arXiv preprint <span aria-hidden="true">↗</span></a><a href="{{ '/publication/2026-05-31-deformation-reconstruction' | relative_url }}">Publication record <span aria-hidden="true">→</span></a></div></div>
     <details class="research-details paper-method"><summary>Full method described in the paper</summary><div>
       <p>This section describes the team’s paper method. Its cage-label supervision differs from the point-displacement loss in the training implementation described above.</p>
       <h3>Creating the Training Supervision</h3>

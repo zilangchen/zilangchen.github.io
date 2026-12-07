@@ -25,14 +25,9 @@
   }
 
   &__inner-wrap {
-    @include container;
     @include clearfix;
-    padding: 0.5em 1em;
+    padding: 0.5em var(--site-gutter);
     font-family: $sans-serif-narrow;
-
-    @include breakpoint($x-large) {
-      max-width: $x-large;
-    }
 
     nav {
       z-index: 10;
@@ -64,4 +59,13 @@
     padding-right: 2em;
     font-weight: 700;
   }
+}
+
+/* All page links remain reachable when the overflow menu has no script. */
+.no-js {
+  body { padding-top: 0; }
+  .masthead { position: static; }
+  .greedy-nav .visible-links { display: flex; flex-wrap: wrap; }
+  .greedy-nav > button, #theme-toggle { display: none; }
+  .masthead__menu-item--lg { padding-right: 0; }
 }

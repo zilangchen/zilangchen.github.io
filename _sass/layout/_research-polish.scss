@@ -1,5 +1,6 @@
 /* Shared reading, identity and theme refinements. Source figures retain their colors. */
 :root {
+  --site-gutter: clamp(20px, 3vw, 40px);
   --global-bg-color: #fff;
   --global-text-color: #252c36;
   --global-text-color-light: #5f6b7a;
@@ -67,19 +68,28 @@ html[data-theme="dark"] .profile-home, html[data-theme="dark"] .research-project
 .profile-home figcaption, .research-project figcaption { font-size: 18px; line-height: 1.6; }
 .research-feature__visual figcaption { background: var(--site-surface); color: var(--site-muted); }
 .research-feature__visual, .profile-home .home-demo { border-radius: 12px; }
-.research-feature__copy > p, .project-row p { font-size: 19px; }
+.research-feature__copy > p, .project-row p { font-size: 19px; max-width: 72ch; }
 .research-feature h3, .project-row h2 { font-size: 28px; line-height: 1.3; }
 .result-grid { gap: 32px; padding: 32px 0; }
 .result-grid strong { font-size: 42px; font-variant-numeric: tabular-nums; }
 .result-grid span, .project-row .project-row__role, .project-row .project-row__period { font-size: 18px; }
 .project-figure > a { border-radius: 12px; }
 .page__footer { font-size: 16px; }
+.page__footer footer { max-width: none; padding-inline: var(--site-gutter); }
 .page__footer-copyright { font-size: 15px; }
 .page__back-link { font-size: 18px; }
 .greedy-nav a { font-size: 18px; }
 .masthead { background: var(--global-bg-color); }
-/* Keep the original square portrait intact; never impose a tall display box. */
-.research-frame { grid-template-columns: 220px minmax(0,1fr); gap: 42px; max-width: 1460px; }
+.research-frame { grid-template-columns: 220px minmax(0,1fr); gap: 42px; max-width: none; padding: 0 var(--site-gutter); }
+.research-mobile-contact { display: none; }
+/* Let project media grow with its column while keeping portrait footage in view. */
+.project-index .project-row .project-row__media {
+  img, video { width: 100%; height: auto; aspect-ratio: 16 / 10; max-height: 68vh; object-fit: contain; }
+}
+.figure-dialog { width: 96vw; }
+.figure-dialog:not(.is-zoomed) .figure-dialog__viewport img {
+  width: auto; height: auto; max-width: 100%; max-height: 68vh; margin: 0 auto;
+}
 .research-rail { padding-right: 22px; font-size: 16px; }
 .research-rail__portrait { width: 96px; height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 14px; margin-bottom: 16px; background: #fff; }
 .research-rail__name { font-size: 25px; letter-spacing: -.035em; }
@@ -98,9 +108,8 @@ html[data-theme="dark"] .profile-home, html[data-theme="dark"] .research-project
 .research-rail__section > p { font-size: 14px; color: var(--site-muted); }
 .research-rail__toc a { font-size: 16px; line-height: 1.5; }
 .research-rail__toc a[aria-current="location"], html[data-theme="dark"] .research-rail__toc a[aria-current="location"] { color: var(--site-accent); border-color: var(--site-accent); }
-.profile-mobile-links { max-width: 290px; margin-top: 18px; }
+.profile-mobile-links { display: none; max-width: 290px; margin-top: 18px; }
 .profile-mobile-links a { font-size: 18px; min-height: 46px; }
-@media (min-width:901px) { .profile-mobile-links { display: none; } }
 html[data-theme="dark"] {
   .demo-labels { background: var(--site-raised); color: var(--global-text-color); }
   .cache-visual { background: var(--site-raised); color: var(--global-text-color); }
@@ -160,13 +169,19 @@ html[data-theme="dark"] {
  .research-rail__role { margin: 8px 0 10px; }
  .research-rail__links { margin-bottom: 10px; }
 }
+@media (max-width:900px), (max-width:1100px) and (max-height:540px) {
+ .research-frame { display: block; }
+ .research-rail { display: none; }
+ .profile-mobile-links { display: flex; }
+ .research-mobile-contact { display: block; padding-top: 8px; }
+ .research-mobile-contact > summary { width: fit-content; line-height: 44px; font-weight: 600; color: var(--site-accent); cursor: pointer; }
+ .research-mobile-contact .contact-links { max-width: 290px; }
+}
 @media (max-width:900px) {
- .research-frame { display: block; padding: 0 26px; }
  .profile-hero__copy { font-size: 20px; }
  .kv-pipeline { padding: 24px; }
 }
 @media (max-width:620px) {
- .research-frame { padding: 0 20px; }
  .profile-home, .research-project { font-size: 19px; }
  .profile-hero .profile-affiliation { font-size: 18px; }
  .profile-home figcaption, .research-project figcaption { font-size: 17px; }
