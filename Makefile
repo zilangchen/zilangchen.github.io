@@ -15,6 +15,7 @@ setup:
 build:
 	$(JEKYLL) build
 
+check: export JEKYLL_ENV = production
 check: build
 	ruby scripts/check_site_content.rb
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_photo_locations.py
