@@ -10,7 +10,7 @@
   date: 2026-12-06 00:00:00 Z
   period: Fall 2026
   projects: [MEAM 5100, Mobile manipulation]
-  index_summary: Our mecanum robot picked up a foam cube, carried it up the ramp and pushed it into the high basket in an 83-second run on the competition field.
+  index_summary: In an 83-second field run, our robot picked up a foam cube, drove up a ramp and pushed the cube into the high basket.
   team: Zilang Chen, Xi Chen and Hengrun Zhao
   preview_video: /images/home/affordarium-high-basket.mp4
   preview_poster: /images/home/affordarium-high-basket.webp
@@ -32,5 +32,5 @@
   preview_alt: Robot 4 picks up two tagged cubes and places them side by side on the blue platform.
   film_credit: Footage from MEAM 5200 Team 5
   film_source: https://zilangchen.github.io/stratapose/#hardware
-  index_summary: In a hardware trial, the Panda picked up two cubes and placed them side by side on the goal platform.
+  index_summary: I built a vision-guided pick-and-place system for a Franka Panda. In the hardware trial, the arm placed two tagged cubes side by side.
   index_role: I designed and implemented the block-stacking system for a Franka Panda, from wrist-camera localization to grasp and placement control. I ran the Gazebo simulations, aligned the robot to the target platform, and used camera footage and gripper readings to trace delays on the real arm.

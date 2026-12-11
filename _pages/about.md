@@ -14,8 +14,8 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
       <h1>Zilang Chen</h1>
     </div>
     <p class="overview-bio">At {{ grasp.affiliation | escape }}, I work on <a href="{% link _pages/grasp-status.html %}">{{ grasp.title | downcase | escape }}</a>.</p>
-    <a class="overview-arm" href="#stratapose" aria-label="See the StrataPose pick-and-place demo" title="StrataPose · Pick and place">
-      <canvas id="pick-place" width="760" height="436" aria-hidden="true"></canvas>
+    <a class="overview-arm" href="#stratapose" aria-label="See the StrataPose pick-and-place demo" title="Two-arm animation · View the StrataPose hardware demo">
+      <canvas id="pick-place" width="960" height="448" aria-hidden="true"></canvas>
     </a>
   </header>
   <div class="overview-interests">
@@ -34,7 +34,7 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
         <h3>{% include grasp-title-link.html project=grasp %}</h3>
       </article>
       <article class="research-feature" id="deformation-research">
-        <p class="overview-venue">IROS 2026 · Published · Second author</p>
+        <p class="overview-venue project-context">{% include project-marks.html project="deformation-reconstruction" %}IROS 2026 · Published · Second author</p>
         <h3><a href="{{ '/portfolio/deformation-reconstruction' | relative_url }}" title="Zero-Shot Deformation Reconstruction for Soft Robots">Reconstructing a soft robot’s shape</a></h3>
         <figure class="overview-demo">
           <video controls muted playsinline preload="none" poster="{{ '/images/portfolio/deformation-reconstruction/web/reconstruction-poster.webp' | relative_url }}" width="1440" height="480" aria-label="Synchronized physical and reconstructed soft-robot motion" aria-describedby="home-demo-caption" loop data-autoplay>
@@ -43,7 +43,7 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
           </video>
           <figcaption id="home-demo-caption"><span>Physical specimen</span><span>3D model · front</span><span>3D model · back</span></figcaption>
         </figure>
-        <p>As the robot bends, a model reconstructs its 3D shape from sensor readings alone.</p>
+        <p>The model reconstructs 3D shape from tactile readings and sequence position, without a camera at inference.</p>
         <details class="overview-role">
           <summary><strong>My work.</strong> Sensor acquisition software, data collection and model training</summary>
           <p>I preprocessed the geometry and used the sensor data to train and evaluate soft-robot reconstruction models.</p>
@@ -54,6 +54,7 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
           <a href="https://arxiv.org/abs/2603.19543">arXiv <span aria-hidden="true">↗</span></a>
           <button type="button" hidden data-film-toggle="deformation-research" aria-label="Pause reconstruction"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
         </div>
+        {% include iom-links.html %}
       </article>
     </section>
 
@@ -67,7 +68,7 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
           <article id="{{ key }}" aria-labelledby="{{ key }}-title">
             {% include project-film.html project=system caption_id=caption_id %}
             <div class="overview-film-title">
-              <h3 id="{{ key }}-title"><a href="{{ system.external_url }}">{{ system.title }} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></h3>
+              <h3 id="{{ key }}-title">{% include project-marks.html project=key %}<a href="{{ system.external_url }}">{{ system.title }} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></h3>
               <button type="button" hidden data-film-toggle="{{ key }}" aria-label="Pause {{ system.title }}"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
             </div>
             {% if system.index_role %}
@@ -88,16 +89,16 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
       <div class="engineering-grid">
         <article id="climbing-exoskeleton" class="engineering-card">
           {% include project-film.html src="/images/home/exoskeleton-rig.mp4" poster="/images/home/exoskeleton-rig.webp" caption="Hand exoskeleton gripping the bars of the test rig." caption_id="home-exo-caption" %}
-          <div class="engineering-copy"><h3 id="exo-card-title"><a href="{{ '/portfolio/climbing-hand-exo' | relative_url }}">Climbing-Assisted Hand Exoskeleton <span aria-hidden="true">↗</span></a></h3><p>Pressure sensing, Arduino control, and prototype integration.</p></div>
+          <div class="engineering-copy"><h3 id="exo-card-title">{% include project-marks.html project="climbing-hand-exo" %}<a href="{{ '/portfolio/climbing-hand-exo' | relative_url }}">Climbing-Assisted Hand Exoskeleton <span aria-hidden="true">↗</span></a></h3><p>I programmed the grip controller and helped build a glove with 14 pressure sensors.</p></div>
         </article>
         <article id="ball-collecting" class="engineering-card">
           {% include project-film.html src="/images/home/ball-collection.mp4" poster="/images/home/ball-collection.webp" caption="The collector approaches a ball on the competition floor." caption_id="home-ball-caption" %}
-          <div class="engineering-copy"><h3 id="ball-card-title"><a href="{{ '/portfolio/ball-picking-robot' | relative_url }}">Ball-Collecting Robot <span aria-hidden="true">↗</span></a></h3><p>STM32 motor control, PID tuning, and team leadership. Second in the course competition.</p></div>
+          <div class="engineering-copy"><h3 id="ball-card-title">{% include project-marks.html project="ball-picking-robot" %}<a href="{{ '/portfolio/ball-picking-robot' | relative_url }}">Ball-Collecting Robot <span aria-hidden="true">↗</span></a></h3><p>I led the team and drove the robot to second place in our course competition.</p></div>
         </article>
         <article>
           <a class="engineering-card" href="{{ '/portfolio/angkor-bloom' | relative_url }}" aria-labelledby="robocon-card-title">
             <div class="engineering-visual"><img src="{{ '/images/home/robocon.webp' | relative_url }}" alt="Two SCUT competition robots with their front mechanisms facing the camera." width="640" height="480" loading="lazy" decoding="async"></div>
-            <div class="engineering-copy"><h3 id="robocon-card-title">ROBOCON 2023 <span aria-hidden="true">↗</span></h3><p>Robot fabrication and mechanism assembly. National Third Prize with the SCUT team.</p></div>
+            <div class="engineering-copy"><h3 id="robocon-card-title">{% include project-marks.html project="angkor-bloom" %}ROBOCON 2023 <span aria-hidden="true">↗</span></h3><p>I helped build the ring pickup mechanism for SCUT’s National Third Prize team.</p></div>
           </a>
         </article>
       </div>

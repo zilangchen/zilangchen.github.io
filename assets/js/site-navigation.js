@@ -48,24 +48,11 @@
   if ('ResizeObserver' in window) new ResizeObserver(moveCursor).observe(list);
   if (document.fonts) document.fonts.ready.then(moveCursor);
 
-  // The joint on the underline doubles as a reading progress marker.
-  let scrolling = false;
-  function updateReadingPosition() {
-    const total = document.documentElement.scrollHeight - window.innerHeight;
-    const fraction = total > 0 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0;
+  function updateBar() {
     bar.classList.toggle('is-scrolled', window.scrollY > 28);
-    cursor.style.setProperty('--read', (fraction * 100).toFixed(2) + '%');
-    scrolling = false;
   }
-  function schedulePosition() {
-    if (scrolling) return;
-    scrolling = true;
-    requestAnimationFrame(updateReadingPosition);
-  }
-  window.addEventListener('scroll', schedulePosition, { passive: true });
-  window.addEventListener('resize', schedulePosition);
-  if ('ResizeObserver' in window) new ResizeObserver(schedulePosition).observe(document.body);
-  updateReadingPosition();
+  window.addEventListener('scroll', updateBar, { passive: true });
+  updateBar();
 
   // Reuse the desktop rail, including its email and in-page links, on phones.
   if (rail && typeof HTMLDialogElement !== 'undefined') {

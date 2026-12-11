@@ -55,13 +55,14 @@ grasp_line = grasp_record.values_at("title", "affiliation", "status").join(" · 
 grasp_plain = %{<p class="project-status">#{grasp_line}</p>}
 grasp_title, grasp_lab, grasp_status = grasp_record.values_at("title", "affiliation", "status")
 grasp_link_open = %{<a href="#{grasp_route}">}
-grasp_card_link = %{#{grasp_link_open}<span>#{grasp_title} · #{grasp_lab}</span><span aria-hidden="true">→</span></a>}
+penn_mark = '<img class="school-mark school-mark--penn" src="/images/penn-shield.png" alt="University of Pennsylvania" title="University of Pennsylvania" />'
+grasp_card_link = %{#{grasp_link_open}#{penn_mark}<span>#{grasp_title} · #{grasp_lab}</span><span aria-hidden="true">→</span></a>}
 assert(home.include?(%{At #{grasp_lab}, I work on #{grasp_link_open}#{grasp_title.downcase}</a>}),
        "the current project must be reachable from the profile introduction")
 [[home, "h3"], [portfolio, "h2"]].each do |html, level|
   card = html[%r{<article class="[^"]*project-title-card[^"]*"[^>]*>(.*?)</article>}m, 1]
   assert(card && card.strip == "<#{level}>#{grasp_card_link}</#{level}>" && html.scan(grasp_card_link).length == 1,
-         "the project card must contain only its linked heading and lab")
+         "the project card must contain only its linked heading, Penn shield and lab")
 end
 assert(cv.scan(grasp_plain).length == 1, "the CV must retain its single project status line")
 grasp_detail = %r{<article id="overview" class="research-project">\s*<p class="research-eyebrow">#{Regexp.escape(grasp_lab)}</p>\s*<h1 class="project-status">#{Regexp.escape(grasp_title)}</h1>\s*<p>#{Regexp.escape(grasp_status)}</p>\s*</article>}
@@ -684,7 +685,7 @@ assert(deformation_portfolio.include?('href="https://arxiv.org/abs/2603.19543"')
        "deformation project detail is missing its current public manuscript link")
 
 portfolio_teaser_links = portfolio.scan(
-  /<a class="archive__item-teaser-link" href="([^"]+)" aria-label="View project: ([^"]+)">/
+  /<a class="archive__item-teaser-link" href="([^"]+)" aria-label="Explore project: ([^"]+)">/
 )
 project_destinations = portfolio_sitemap_paths + [affordarium_site, stratapose_site]
 assert(portfolio_teaser_links.map(&:first).sort == project_destinations.sort,
@@ -1027,6 +1028,39 @@ end
 portfolio_rows = portfolio.scan(/<article class="project-row(?: project-title-card)?">(.*?)<\/article>/m).flatten
 assert(portfolio_rows.length == project_destinations.length + 1 && portfolio.include?('11 projects'), "Portfolio must count every project entry")
 assert(portfolio_rows.first.include?(grasp_card_link), "the ongoing GRASP project must be the first Portfolio heading")
+# Project affiliations apply to the work described, independently of the
+# owner's current school. Wine originated at UCLA and the paper lists SCUT.
+project_schools = {
+  grasp_route => %w[penn], affordarium_site => %w[penn], stratapose_site => %w[penn],
+  "/portfolio/kv-cache-quantization" => %w[scut],
+  "/portfolio/deformation-reconstruction" => %w[nd],
+  "/portfolio/climbing-hand-exo" => %w[scut],
+  "/portfolio/smart-home-terminal" => %w[scut],
+  "/portfolio/wine-quality-analysis" => %w[ucla scut],
+  "/portfolio/ball-picking-robot" => %w[scut],
+  "/portfolio/angkor-bloom" => %w[scut],
+  "/portfolio/water-surface-robot" => %w[scut]
+}
+mark_pattern = %r{<img class="school-mark school-mark--([a-z]+)" src="([^"]+)" alt="[^"]+"}
+project_schools.each do |url, codes|
+  row = portfolio_rows.find { |html| html.include?(%{<h2><a href="#{url}">}) }
+  marks = row && row.scan(mark_pattern)
+  assert(marks && marks.map(&:first) == codes, "wrong or missing Portfolio marks for #{url}")
+  marks.each { |_code, src| assert(File.file?(File.join(ROOT, "_site", src)), "missing school image: #{src}") }
+  next unless url.start_with?("/portfolio/")
+  detail = read_built("#{url[1..-1]}.html")
+  assert(detail.scan(mark_pattern) == marks, "school marks differ between detail and listing: #{url}")
+end
+assert(home.scan(mark_pattern).map(&:first).sort == %w[nd penn penn penn scut scut scut],
+       "school marks are missing from the overview")
+[home, portfolio, deformation_portfolio].each do |html|
+  lab = html[%r{<div class="lab-links">(.*?)</div>}m, 1]
+  assert(lab && lab.include?('href="https://www.internetofmatter.org/"') &&
+         lab.include?('/images/institutions/internet-of-matter.webp') && lab.include?('Internet of Matter Lab') &&
+         lab.include?('href="https://engineering.nd.edu/faculty/tingyu-cheng/"') && lab.include?('Prof. Tingyu Cheng'),
+         "the soft-robot project must link to the IoM Lab and advisor")
+end
+
 portfolio_sitemap_paths.each do |path|
   assert(portfolio_rows.any? { |row| row.include?(%{<h2><a href="#{path}">}) }, "original Portfolio project missing: #{path}")
 end

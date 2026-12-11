@@ -1,0 +1,6 @@
+{%- assign project_slug = include.project | split: '/' | last -%}
+{%- assign institutions = site.data.project_affiliations.projects[project_slug] -%}
+{%- for code in institutions -%}
+  {%- assign school = site.data.project_affiliations.schools[code] -%}
+  <img class="school-mark school-mark--{{ code }}" src="{{ school.image | relative_url }}" alt="{{ school.name | escape }}" title="{{ school.name | escape }}" />
+{%- endfor -%}

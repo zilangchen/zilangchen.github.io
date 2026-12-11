@@ -41,11 +41,12 @@ layout: "research"
 author_profile: false
 index_image: "/images/portfolio/web/index-kv.webp"
 index_alt: "Behavior-guided cache calibration and inference framework"
-index_summary: "Role-aware INT4 quantization and sensitivity-based allocation for long-context LLM inference."
-index_role: "Independent calibration, cache implementation, Triton integration, and cross-model evaluation."
+index_title: "KV-Cache Quantization for Long Contexts"
+index_summary: "I quantized keys and values separately to reduce KV-cache storage and measured retrieval on two controlled tests."
+index_role: "For my undergraduate thesis, I built the INT4 cache and Triton decoder and evaluated six instruction models."
 ---
 
-<article class="research-project engineering-project"><header class="project-hero"><p class="research-eyebrow">Efficient AI · Undergraduate thesis</p><h1>Behavior-Guided<br class="desktop-break"> KV-Cache Quantization</h1><p class="project-deck">Reducing long-context cache storage while preserving attention behavior.</p><p class="project-meta">Project period: {{ page.period }}<br>Independent thesis · SCUT · Supervised by Prof. Ziqian Zeng</p>
+<article class="research-project engineering-project"><header class="project-hero"><p class="research-eyebrow project-context">{% include project-marks.html project=page.url %}Efficient AI · Undergraduate thesis</p><h1>Behavior-Guided<br class="desktop-break"> KV-Cache Quantization</h1><p class="project-deck">I studied how quantizing keys and values affects long-context retrieval, then used each layer’s sensitivity to decide where to keep more precision.</p><p class="project-meta">Project period: {{ page.period }}<br>Independent thesis · SCUT · Supervised by Prof. Ziqian Zeng</p>
 </header>
 <div class="result-grid"><div><strong>73.4<small>%</small></strong><span>Less measured KV-cache storage than FP16, across four configurations; not total GPU memory.</span></div>
 <div><strong>6 <small>models</small></strong><span>Instruction models from Qwen2.5, LLaMA-3.1, and Mistral.</span></div>

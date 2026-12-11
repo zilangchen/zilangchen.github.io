@@ -38,14 +38,15 @@ layout: "research"
 author_profile: false
 index_image: "/images/portfolio/web/index-water.webp"
 index_alt: "Water-surface robot with foam-supported legs"
-index_summary: "Chebyshev-linkage paddling with foam flotation and ultrasonic obstacle avoidance."
-index_role: "Mechanical design, SolidWorks, 3D printing, pool testing, and control contributions."
+index_title: "A Water-Strider-Inspired Robot"
+index_summary: "The robot paddled across a pool on foam floats and used ultrasound to steer around obstacles."
+index_role: "I led mechanical design, 3D printing and pool testing, and helped program the Arduino controller."
 preview_video: "/images/portfolio/water-robot/web/demo.mp4"
 preview_poster: "/images/portfolio/water-robot/web/poster.jpg"
 preview_alt: "Water-surface robot in pool trials"
 ---
 
-<article class="research-project engineering-project"><header class="project-hero"><p class="research-eyebrow">Biomimetic robotics · SCUT</p><h1>A Water-Strider-Inspired Robot</h1><p class="project-deck">Turning rotary motor motion into paddling, with ultrasonic obstacle avoidance.</p><p class="project-meta">Project period: {{ page.period }}<br>Five-member Set Sail team · Supervised by Prof. Ye Chen</p></header>
+<article class="research-project engineering-project"><header class="project-hero"><p class="research-eyebrow project-context">{% include project-marks.html project=page.url %}Biomimetic robotics · SCUT</p><h1>A Water-Strider-Inspired Robot</h1><p class="project-deck">Two Chebyshev linkages turn motor rotation into paddle strokes. An ultrasonic sensor tells the robot when to turn.</p><p class="project-meta">Project period: {{ page.period }}<br>Five-member Set Sail team · Supervised by Prof. Ye Chen</p></header>
 <section class="project-demo project-demo--split"><figure class="demo-media demo-media--portrait"><video controls muted preload="metadata" playsinline poster="/images/portfolio/water-robot/web/poster.jpg" aria-label="Water-surface robot paddling and turning in pool trials" aria-describedby="water-caption" loop data-autoplay><source src="/images/portfolio/water-robot/web/demo.mp4" type="video/mp4"><a href="/images/portfolio/water-robot/web/demo.mp4">Open video</a></video><figcaption id="water-caption">28 s · Continuous pool-test excerpt at normal speed; ambient sound removed. <a href="/images/portfolio/water-robot/web/demo.mp4">Open clip</a> · <a href="/images/portfolio/water-robot/video1.mp4">Full recording</a></figcaption></figure>
 <div><p class="research-eyebrow">Pool demonstration</p><h2>Float, paddle,<br>and respond to obstacles.</h2><p>Two Chebyshev linkages drive the active legs. Four foam-supported legs provide buoyancy, while an ultrasonic sensor triggers an avoidance turn.</p><p class="project-note">The 1.66 kg prototype also exposed heading drift, uneven draft, and limited propulsion efficiency.</p></div>
 </section>

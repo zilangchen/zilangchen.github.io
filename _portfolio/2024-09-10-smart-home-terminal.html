@@ -45,14 +45,15 @@ layout: "research"
 author_profile: false
 index_image: "/images/portfolio/web/index-smart.webp"
 index_alt: "Embedded smart-home hardware prototype"
-index_summary: "Seven-class speech recognition, MQTT device control, and a separate cloud voice assistant."
-index_role: "Speech data, MFCC features, neural-network training, ESP32 firmware, and system integration."
+index_title: "Voice Control for a Smart Home"
+index_summary: "The on-device classifier reached 89.1% validation accuracy across seven spoken commands. A separate cloud service handled conversation."
+index_role: "I trained the speech model and helped connect it to the ESP32 firmware and device controls."
 preview_video: "/images/portfolio/smart-home/web/demo.mp4"
 preview_poster: "/images/portfolio/smart-home/web/poster.jpg"
 preview_alt: "Speech and device-control prototype"
 ---
 
-<article class="research-project engineering-project"><header class="project-hero"><p class="research-eyebrow">Embedded AI · SCUT</p><h1>Embedded Smart Home Terminal</h1><p class="project-deck">Local speech recognition, connected device control, and a voice-dialogue interface.</p><p class="project-meta">Project period: {{ page.period }}<br>Team project · Supervised by Prof. Zhicong Huang</p></header>
+<article class="research-project engineering-project"><header class="project-hero"><p class="research-eyebrow project-context">{% include project-marks.html project=page.url %}Embedded AI · SCUT</p><h1>Embedded Smart Home Terminal</h1><p class="project-deck">The terminal recognizes seven Chinese commands locally and controls lights, curtains and air conditioning over MQTT.</p><p class="project-meta">Project period: {{ page.period }}<br>Team project · Supervised by Prof. Zhicong Huang</p></header>
 <section class="project-demo project-demo--split"><figure class="demo-media demo-media--portrait"><video controls preload="metadata" playsinline poster="/images/portfolio/smart-home/web/poster.jpg" aria-label="Smart-home device control and voice interface" aria-describedby="smart-caption" muted loop data-autoplay><source src="/images/portfolio/smart-home/web/demo.mp4" type="video/mp4"><a href="/images/portfolio/smart-home/web/demo.mp4">Open video</a></video><figcaption id="smart-caption">35 s · Two excerpts at normal speed. Muted preview; original Mandarin audio available in the controls. <a href="/images/portfolio/smart-home/web/demo.mp4">Open clip</a> · <a href="/images/portfolio/smart-home/video1.mp4">Full recording</a></figcaption></figure>
 <div><p class="research-eyebrow">Working prototype</p><h2>From a spoken command<br>to an embedded response.</h2><p>I worked across speech-data collection, MFCC preprocessing, neural-network training, ESP32 firmware, and system integration.</p><p class="project-note">Local command classification, OneNET control, and iFLYTEK Spark dialogue are separate subsystems.</p></div>
 </section>
