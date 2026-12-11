@@ -3,7 +3,15 @@
 <div class="masthead">
   <div class="masthead__inner-wrap">
     <div class="masthead__menu">
-      <nav id="site-nav" class="greedy-nav">
+      <a class="masthead-signature" href="{{ '/' | relative_url }}" aria-label="Zilang Chen home">
+        <svg width="46" height="29" viewBox="0 0 48 30" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 5H24L3 25H21"/>
+          <path d="M44 8a10.5 10.5 0 1 0 0 14"/>
+          <circle cx="35.5" cy="15" r="2.65" fill="currentColor" stroke="none"/>
+        </svg>
+      </a>
+      <button type="button" class="rail-toggle" hidden aria-label="Open profile and navigation" aria-haspopup="dialog" aria-controls="rail-dialog"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+      <nav id="site-nav" class="greedy-nav" aria-label="Main">
         <button type="button" aria-label="Toggle navigation menu" aria-controls="site-nav-hidden-links" aria-expanded="false"><div class="navicon" aria-hidden="true"></div></button>
         <ul class="visible-links">
           {% assign home_active = false %}
@@ -38,7 +46,9 @@
           </li>
         </ul>
         <ul id="site-nav-hidden-links" class="hidden-links hidden"></ul>
+        <span class="nav-cursor" aria-hidden="true"></span>
       </nav>
+      <button type="button" hidden data-motion-toggle aria-label="Pause all motion"><i class="fa-solid fa-pause" aria-hidden="true"></i><span>Motion</span></button>
     </div>
   </div>
 </div>

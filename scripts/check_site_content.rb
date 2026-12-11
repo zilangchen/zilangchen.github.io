@@ -271,7 +271,7 @@ assert(home.include?('role="button" tabindex="0" aria-label="Toggle color theme"
 
 home_required = [
   "Research Interests", "Tactile Manipulation", "Reinforcement Learning for Adaptive Robot Skills",
-  "Selected Research", "Building Robotic Systems", "Recent Publications",
+  "Selected Research", "Robotic Systems", "Recent Publications",
   "train and evaluate soft-robot reconstruction models", "Sensor acquisition software",
   "IROS 2026 · Published · Second author",
   "Published in <em>IEEE/RSJ IROS 2026</em>.",
@@ -1049,6 +1049,13 @@ puts "Full-site layout and media checks passed."
 all_public_html.each do |html|
   assert(html.include?('class="research-rail"') && html.include?('aria-label="Site pages"'), "narrow profile navigation is missing")
   assert(html.include?('/assets/js/research-motion.js'), "shared motion controller is missing")
+  assert(html.include?('data-motion-toggle') && html.include?('/assets/js/site-navigation.js') &&
+         html.include?('class="nav-cursor"'), "shared masthead controls are missing")
+  assert(html.include?('/images/penn-shield.png'), "profile must include the Penn shield")
+end
+assert(home.include?('id="pick-place"') && home.include?('/assets/js/robot-arm.js'), "missing pick-and-place animation")
+%w[deformation-research affordarium stratapose].each do |id|
+  assert(home.scan(%{data-film-toggle="#{id}"}).length == 1, "missing or duplicate film control for #{id}")
 end
 portfolio_films = %w[affordarium-high-basket.mp4 stratapose-robot4-pick-and-place.mp4
                      reconstruction-demo.mp4 exoskeleton-demo.mp4 smart-home/web/demo.mp4 ball-robot/web/demo.mp4 water-robot/web/demo.mp4]

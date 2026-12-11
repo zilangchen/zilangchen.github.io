@@ -80,12 +80,10 @@ html[data-theme="dark"] .profile-home, html[data-theme="dark"] .research-project
 .greedy-nav a { font-size: 18px; }
 .masthead { background: var(--global-bg-color); }
 .research-frame { grid-template-columns: 220px minmax(0,1fr); gap: 42px; max-width: none; padding: 0 var(--site-gutter); }
-/* Keep the Overview navigation, profile rail and project column on the same centered grid. */
-.overview-page {
-  .masthead__inner-wrap, .research-frame, .page__footer footer {
-    max-width: 1280px;
-    margin-inline: auto;
-  }
+/* Shared frame keeps the profile rail aligned across the site. */
+.masthead__inner-wrap, .research-frame, .page__footer footer {
+  max-width: 1280px;
+  margin-inline: auto;
 }
 .research-mobile-contact { display: none; }
 /* Let project media grow with its column while keeping portrait footage in view. */
