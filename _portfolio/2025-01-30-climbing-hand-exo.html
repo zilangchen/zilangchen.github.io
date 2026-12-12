@@ -37,14 +37,14 @@ layout: "research"
 author_profile: false
 index_image: "/images/portfolio/web/index-exo.webp"
 index_alt: "Assembled hand-exoskeleton prototype"
-index_summary: "Pressure-based contact monitoring, active finger assistance, and passive ratchet locking."
-index_role: "Arduino control, sensing-glove integration, fabrication, assembly, and team coordination."
+index_summary: "A glove with 14 pressure sensors monitors the wearer’s grip. On the test rig, a passive ratchet locked the fingers in 0.18 seconds."
+index_role: "I programmed the Arduino controller, helped build the sensing glove and led system integration."
 preview_video: "/images/portfolio/climb-exo/exoskeleton-demo.mp4"
 preview_poster: "/images/portfolio/climb-exo/exoskeleton-poster.jpg"
 preview_alt: "Hand exoskeleton on a controlled test rig"
 ---
 
-<article class="research-project engineering-project"><header class="project-hero"><p class="research-eyebrow">Wearable robotics · SCUT</p><h1>Climbing-Assisted<br class="desktop-break"> Hand Exoskeleton</h1><p class="project-deck">Pressure sensing, active finger assistance, and passive mechanical locking.</p><p class="project-meta">Project period: {{ page.period }}<br>Team project · Control software, sensing-glove integration &amp; fabrication</p></header>
+<article class="research-project engineering-project"><header class="project-hero"><p class="research-eyebrow project-context">{% include project-marks.html project=page.url %}Wearable robotics · SCUT</p><h1>Climbing-Assisted<br class="desktop-break"> Hand Exoskeleton</h1><p class="project-deck">Motors assist finger movement, then a passive ratchet holds the grip. We tested the prototype on a laboratory rig.</p><p class="project-meta">Project period: {{ page.period }}<br>Team project · Control software, sensing-glove integration &amp; fabrication</p></header>
 <section class="project-demo project-demo--split"><figure class="demo-media demo-media--portrait"><video controls preload="metadata" playsinline poster="/images/portfolio/climb-exo/exoskeleton-poster.jpg" aria-label="Hand exoskeleton on the controlled climbing rig" aria-describedby="exo-caption" muted loop data-autoplay><source src="/images/portfolio/climb-exo/exoskeleton-demo.mp4" type="video/mp4"><a href="/images/portfolio/climb-exo/exoskeleton-demo.mp4">Open video</a></video><figcaption id="exo-caption">30 s · Controlled climbing-rig demonstration. Muted preview; original sound available in the controls. <a href="/images/portfolio/climb-exo/exoskeleton-demo.mp4">Open clip</a></figcaption></figure>
 <div><p class="research-eyebrow">Prototype demonstration</p><h2>From contact sensing<br>to a held grip.</h2><p>Fourteen thin-film pressure sensors monitor hand contact. An Arduino controller coordinates finger actuation with a passive ratchet that holds the locked pose.</p><p class="project-note">A research prototype evaluated on a laboratory rig.</p></div>
 </section>

@@ -41,8 +41,8 @@ gallery:
     layout: full
 index_image: "/images/portfolio/web/index-recon.webp"
 index_alt: "Synchronized real soft robot and reconstructed geometry"
-index_summary: "A tactile sensor array drives camera-free deformation reconstruction on unseen soft robots."
-index_role: "Acquisition protocol, sensor data and normalization, pipeline integration, and evaluation."
+index_summary: "We reconstructed the 3D shape of two previously unseen soft robots from tactile readings and sequence position, without a camera at inference."
+index_role: "I built the sensor readout, collected tactile data and 3D scans, and trained and evaluated the model."
 mathjax: true
 preview_video: "/images/portfolio/deformation-reconstruction/web/reconstruction-demo.mp4"
 preview_poster: "/images/portfolio/deformation-reconstruction/web/reconstruction-poster.webp"
@@ -51,11 +51,12 @@ preview_alt: "Synchronized soft-robot reconstruction"
 
 <article class="research-project">
   <header class="project-hero">
-    <p class="research-eyebrow">Soft robotics · Tactile sensing · Deep learning</p>
+    <p class="research-eyebrow project-context">{% include project-marks.html project=page.url %}Soft robotics · Tactile sensing · Deep learning</p>
     <h1>Zero-Shot Deformation Reconstruction for Soft Robots</h1>
-    <p class="project-deck">Estimating a soft robot’s changing shape from touch,<br class="desktop-break"> when a camera cannot see it.</p>
+    <p class="project-deck">A flexible sensor tracks how a soft robot bends and twists. We tested the model on two new robots without retraining it.</p>
     <p class="project-venue">Published in IEEE/RSJ IROS 2026 <span>· Second author</span></p>
     <p class="project-meta">University of Notre Dame · ISURE Summer Research Program<br><strong>Project period:</strong> Jul 2025 – Sep 2025</p>
+    {% include iom-links.html %}
     <nav class="research-links" aria-label="Project resources"><a class="research-button" href="https://doi.org/10.1109/IROS61738.2026.11776700">IEEE Xplore <span aria-hidden="true">↗</span></a><a href="#contributions">My contributions <span aria-hidden="true">↓</span></a><a href="#technical-details">Technical details <span aria-hidden="true">↓</span></a></nav>
   </header>
 

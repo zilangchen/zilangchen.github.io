@@ -1,0 +1,28 @@
+# Affiliations describe where the work was done. The UCLA course project
+# became a sole-authored paper with SCUT as the author's affiliation.
+schools:
+  penn:
+    name: University of Pennsylvania
+    image: /images/penn-shield.png
+  scut:
+    name: South China University of Technology
+    image: /images/institutions/scut.png
+  nd:
+    name: University of Notre Dame
+    image: /images/institutions/notre-dame.png
+  ucla:
+    name: UCLA
+    image: /images/institutions/ucla.svg
+
+projects:
+  grasp: [penn]
+  affordarium: [penn]
+  stratapose: [penn]
+  kv-cache-quantization: [scut]
+  deformation-reconstruction: [nd]
+  climbing-hand-exo: [scut]
+  smart-home-terminal: [scut]
+  wine-quality-analysis: [ucla, scut]
+  ball-picking-robot: [scut]
+  angkor-bloom: [scut]
+  water-surface-robot: [scut]

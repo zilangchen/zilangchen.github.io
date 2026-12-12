@@ -7,13 +7,11 @@
     <source src="{{ film_src | relative_url }}" type="video/mp4">
     <a href="{{ film_src | relative_url }}">Open video</a>
   </video>
-  <figcaption id="{{ include.caption_id }}">
-    {{ include.project.film_caption | default: film_caption | escape }}
-    {% if include.project.film_source %}
-      <a href="{{ include.project.film_source }}">{{ include.project.film_credit | escape }}</a>{% if include.project.team %} by {{ include.project.team | escape }}{% endif %}.
-    {% endif %}
-    {% if include.project.film_license_url %}
-      <a href="{{ include.project.film_license_url }}" rel="license">{{ include.project.film_license | escape }}</a>.
+  <figcaption id="{{ include.caption_id }}"{% if include.compact %} class="visually-hidden"{% endif %}>
+    {% if include.project.film_source and include.compact != true %}
+      <details class="overview-role"><summary>Video credits</summary>{% include film-credit.html project=include.project %}</details>
+    {% else %}
+      {% if include.compact %}{{ film_caption | escape }}{% else %}{{ include.project.film_caption | default: film_caption | escape }}{% endif %}
     {% endif %}
   </figcaption>
 </figure>

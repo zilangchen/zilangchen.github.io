@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', function() {
         event.stopImmediatePropagation();
         const enteringSection = target.closest('.reveal-pending');
         if (enteringSection) enteringSection.classList.remove('reveal-pending');
-        target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+        target.scrollIntoView({ behavior: document.documentElement.classList.contains('motion-paused') || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
         if (location.hash !== link.hash) history.pushState(null, '', link.hash);
         if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
         target.focus({ preventScroll: true });
@@ -180,6 +180,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 {% endunless %}
 <script defer src="{{ '/assets/js/research-motion.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/site-navigation.js' | relative_url }}"></script>
 {% if page.photo_map %}
 <script defer src="{{ '/assets/lib/leaflet/leaflet.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/lib/leaflet-markercluster/leaflet.markercluster.js' | relative_url }}"></script>

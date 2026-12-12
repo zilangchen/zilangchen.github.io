@@ -1,0 +1,2 @@
+{%- assign scene_path = '/images/robotics/panda-' | append: include.scene | relative_url -%}
+<video class="panda-loop" aria-hidden="true" width="{{ include.width }}" height="{{ include.height }}" poster="{{ scene_path }}.png" data-panda="{{ scene_path }}" muted playsinline loop preload="none" data-autoplay></video>

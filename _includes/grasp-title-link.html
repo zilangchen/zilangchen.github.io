@@ -1,1 +1,1 @@
-<a href="{% link _pages/grasp-status.html %}"><span>{{ include.project.title | escape }} · {{ include.project.affiliation | escape }}</span><span aria-hidden="true">→</span></a>
+<a href="{% link _pages/grasp-status.html %}">{% if include.show_mark %}{% include project-marks.html project="grasp" %}{% endif %}<span>{{ include.project.title | escape }} · {{ include.project.affiliation | escape }}</span><span aria-hidden="true">→</span></a>
