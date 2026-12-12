@@ -12,8 +12,11 @@ sitemap: false
     <a class="page__back-link" href="{% link _pages/portfolio.html %}"><span aria-hidden="true">←</span> Back to Portfolio</a>
   </nav>
   <article id="overview" class="research-project">
-    <p class="research-eyebrow">{{ grasp.affiliation | escape }}</p>
-    <h1 class="project-status">{{ grasp.title | escape }}</h1>
-    <p>{{ grasp.status | escape }}</p>
+    <header class="grasp-status">
+      <h1 class="project-status">{{ grasp.title | escape }}</h1>
+      <p>{{ grasp.affiliation | escape }} <span aria-hidden="true">·</span> {{ grasp.status | escape }}</p>
+      <img class="grasp-mark grasp-mark--light" src="{{ '/images/institutions/penn-grasp.png' | relative_url }}" alt="Penn Engineering and GRASP Laboratory" width="1000" height="237">
+      <img class="grasp-mark grasp-mark--dark" src="{{ '/images/institutions/penn-grasp-dark.png' | relative_url }}" alt="Penn Engineering and GRASP Laboratory" width="1000" height="237">
+    </header>
   </article>
 </main>

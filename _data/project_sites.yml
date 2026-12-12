@@ -6,6 +6,7 @@
 
 - key: affordarium
   title: Affordarium
+  home_summary: A mobile robot carries a foam cube up a ramp to a raised basket.
   external_url: https://zilangchen.github.io/affordarium/
   date: 2026-12-06 00:00:00 Z
   period: Fall 2026
@@ -23,6 +24,7 @@
 
 - key: stratapose
   title: StrataPose
+  home_summary: A Franka Panda uses a wrist camera to find, grasp and place blocks.
   external_url: https://zilangchen.github.io/stratapose/
   date: 2026-12-01 22:53:15 Z
   period: Fall 2026

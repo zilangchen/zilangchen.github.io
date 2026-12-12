@@ -2,6 +2,7 @@
 # frozen_string_literal: true
 
 require "cgi"
+require "digest"
 require "date"
 require "open3"
 require "tempfile"
@@ -56,23 +57,37 @@ grasp_plain = %{<p class="project-status">#{grasp_line}</p>}
 grasp_title, grasp_lab, grasp_status = grasp_record.values_at("title", "affiliation", "status")
 grasp_link_open = %{<a href="#{grasp_route}">}
 penn_mark = '<img class="school-mark school-mark--penn" src="/images/penn-shield.png" alt="University of Pennsylvania" title="University of Pennsylvania" />'
-grasp_card_link = %{#{grasp_link_open}#{penn_mark}<span>#{grasp_title} · #{grasp_lab}</span><span aria-hidden="true">→</span></a>}
-assert(home.include?(%{At #{grasp_lab}, I work on #{grasp_link_open}#{grasp_title.downcase}</a>}),
-       "the current project must be reachable from the profile introduction")
-[[home, "h3"], [portfolio, "h2"]].each do |html, level|
+grasp_label = %Q(<span>#{grasp_title} · #{grasp_lab}</span><span aria-hidden="true">→</span></a>)
+grasp_card_link = grasp_link_open + penn_mark + grasp_label
+home_grasp_link = grasp_link_open + grasp_label
+assert(home.include?("#{grasp_link_open}#{grasp_title}</a>"),
+       "the current project must be reachable from Research Interests")
+[[home, "h3", home_grasp_link], [portfolio, "h2", grasp_card_link]].each do |html, level, expected|
   card = html[%r{<article class="[^"]*project-title-card[^"]*"[^>]*>(.*?)</article>}m, 1]
-  assert(card && card.strip == "<#{level}>#{grasp_card_link}</#{level}>" && html.scan(grasp_card_link).length == 1,
-         "the project card must contain only its linked heading, Penn shield and lab")
+  assert(card && card.strip.match?(%r{\A<#{level}>#{Regexp.escape(expected)}\s*</#{level}>\z}) && html.scan(expected).length == 1,
+         "only the Portfolio card should have a Penn shield beside the project heading")
 end
 assert(cv.scan(grasp_plain).length == 1, "the CV must retain its single project status line")
-grasp_detail = %r{<article id="overview" class="research-project">\s*<p class="research-eyebrow">#{Regexp.escape(grasp_lab)}</p>\s*<h1 class="project-status">#{Regexp.escape(grasp_title)}</h1>\s*<p>#{Regexp.escape(grasp_status)}</p>\s*</article>}
-grasp_main = grasp_page[%r{<main\b[^>]*>(.*?)</main>}m, 1]
+# Allow precisely the two official theme variants. All project media remain private.
+grasp_marks = {
+  "light" => ["penn-grasp.png", "22ebff21b950bc7c207c4600e1ca4d6b2f707976d0ce5cf1eba361419215d192"],
+  "dark" => ["penn-grasp-dark.png", "98b684e954376fb9a3ae559fb329f432bb16db2d26dd121384130e46b220c460"]
+}
+status_only = grasp_page.dup
+grasp_marks.each do |theme, (name, checksum)|
+  src = "/images/institutions/#{name}"
+  tag = %Q(<img class="grasp-mark grasp-mark--#{theme}" src="#{src}" alt="Penn Engineering and GRASP Laboratory" width="1000" height="237">)
+  assert(Digest::SHA256.file(File.join(ROOT, "_site", src)).hexdigest == checksum, "unexpected GRASP branding asset")
+  assert(status_only.sub!(tag, ""), "missing approved #{theme} Penn–GRASP mark")
+end
+grasp_main = status_only[%r{<main\b[^>]*>(.*?)</main>}m, 1]
 grasp_main_text = grasp_main && CGI.unescapeHTML(grasp_main.gsub(/<[^>]+>/, " ")).split.join(" ")
-assert(grasp_main_text == ["← Back to Portfolio", grasp_lab, grasp_title, grasp_status].join(" "),
+assert(grasp_main_text == ["← Back to Portfolio", grasp_title, grasp_lab, "·", grasp_status].join(" "),
        "unexpected public text on the project status page")
-assert(grasp_page.match?(grasp_detail) && grasp_page.scan(/<h1\b/).length == 1 &&
-       !grasp_page.match?(%r{<(?:img|picture|video|audio|source|iframe|object|embed)\b|http-equiv=["']refresh}i),
-       "the detail page must contain only the project title, lab and status with no project media or redirects")
+grasp_detail = %r{<article id="overview" class="research-project">\s*<header class="grasp-status">\s*<h1 class="project-status">#{grasp_title}</h1>\s*<p>#{grasp_lab} <span aria-hidden="true">·</span> #{grasp_status}</p>\s*</header>\s*</article>}
+assert(status_only.match?(grasp_detail) && status_only.scan(/<h1\b/).length == 1 &&
+       !status_only.match?(%r{<(?:img|picture|video|audio|source|iframe|object|embed|canvas)\b|http-equiv=["']refresh}i),
+       "only the title, lab, status and approved lab mark may be shown, without project media or redirects")
 assert(grasp_page.include?('id="site-nav"') &&
        grasp_page.match?(%r{<a class="page__back-link" href="/portfolio/">.*?Back to Portfolio</a>}m),
        "the status page must use the site navigation and link back to Portfolio")
@@ -261,8 +276,11 @@ active_navigation = {
 active_navigation.each do |html, pattern|
   assert(html.match?(pattern), "current primary navigation item is not marked active")
 end
-assert(home.scan(/<h1\b/).length == 1 && home.include?('<h1>Zilang Chen'),
-       "homepage must have one visible identity heading")
+assert(home.scan(/<h1\b/).length == 1 && home.include?('<h1 class="overview-name">Zilang Chen</h1>'),
+       "retain one accessible name heading for screens without the profile rail")
+intro = home[%r{<header class="overview-intro">(.*?)</header>}m, 1]
+assert(intro && intro.match?(%r{<p class="overview-bio">.*?master’s student at Penn.*?research intern.*?<a href="https://lingjie0206.github.io/">Prof. Lingjie Liu</a>.*?Penn Computer Graphics Lab.*?</p>.*?<h2 id="interests-title">Research Interests</h2>}m) &&
+       intro.scan(/<li>/).length == 2, "introduce the Penn internship before the two research interests")
 assert(home.include?('aria-label="Toggle navigation menu"'),
        "masthead menu button is missing an accessible name")
 assert(home.include?('aria-controls="site-nav-hidden-links" aria-expanded="false"'),
@@ -273,8 +291,8 @@ assert(home.include?('role="button" tabindex="0" aria-label="Toggle color theme"
 home_required = [
   "Research Interests", "Tactile Manipulation", "Reinforcement Learning for Adaptive Robot Skills",
   "Selected Research", "Robotic Systems", "Recent Publications",
-  "train and evaluate soft-robot reconstruction models", "Sensor acquisition software",
-  "IROS 2026 · Published · Second author",
+  "train and evaluate soft-robot reconstruction models", "sensor acquisition software",
+  "IROS 2026 · Second author",
   "Published in <em>IEEE/RSJ IROS 2026</em>.",
   "Published in <em>IPMLP 2025</em> · Proceedings published by ACM."
 ]
@@ -297,7 +315,7 @@ home_forbidden.each do |text|
 end
 
 home_project_titles = [
-  grasp_card_link,
+  home_grasp_link,
   "Zero-Shot Deformation Reconstruction for Soft Robots"
 ]
 positions = home_project_titles.map { |title| home.index(title) }
@@ -307,12 +325,16 @@ assert(features.one?, "homepage must have exactly the selected research features
 assert(!home.match?(/kv[- ]cache[- ]quantization|id="kv-research"/i), "the KV-cache thesis must stay off the overview")
 assert(features.first.include?('reconstruction-demo.mp4') && features.first.scan(/<video\b/).length == 1,
        "homepage reconstruction demo must belong to the reconstruction research feature")
-assert(!home.split('id="selected-title"', 2).first.include?('<video'),
+# Validate header illustrations separately from research films, which have native controls and captions.
+def demo_tags(html)
+  html.scan(/<video\b[^>]*>/).reject { |tag| tag.start_with?('<video class="panda-loop"') }
+end
+assert(demo_tags(home.split('id="selected-title"', 2).first).empty?,
        "homepage demo must not be detached above Selected Research")
 affordarium_site = "https://zilangchen.github.io/affordarium/"
 stratapose_site = "https://zilangchen.github.io/stratapose/"
 assert(features.first.include?('href="/portfolio/deformation-reconstruction"') &&
-       features.first.include?("<strong>My work.</strong>"), "missing reconstruction project link or contribution")
+       features.first.include?("<summary>My contribution</summary>"), "missing reconstruction project link or contribution")
 ["climbing-hand-exo", "ball-picking-robot", "angkor-bloom"].each do |slug|
   assert(home.include?(%{href="/portfolio/#{slug}"}), "missing engineering project: #{slug}")
 end
@@ -326,6 +348,16 @@ field_feature = robotics[/<article id="affordarium".*?<\/article>/m]
 assert(field_feature && field_feature.include?(%{href="#{affordarium_site}"}) &&
        robotics.index(field_feature) < robotics.index('class="engineering-grid"'),
        "Affordarium must be a peer feature with a direct project link")
+[field_feature, feature].each do |system|
+  copy = system[%r{<p class="system-summary">([^<>]+)</p>}, 1]
+  assert(copy && copy.match?(/\A[^.!?]+\.\z/) && !copy.match?(/footage|excerpt|video|\d+ s\b/i),
+         "introduce each robotic system with one sentence about the project")
+  assert(system.match?(%r{<details class="film-notes">.*?href="[^"]+".*?</details>}m),
+         "video credits must remain available in the project notes")
+end
+assert(robotics.scan(/<figcaption[^>]+class="visually-hidden"/).size == 4,
+       "keep video descriptions accessible without repeating them beside the summaries")
+assert(robotics.include?("SCUT’s RobotIC Lab"), "credit the ROBOCON team on Overview")
 [field_feature, portfolio].each do |page|
   ['affordarium-high-basket.mp4', 'affordarium-high-basket.webp', '13.2 s excerpt',
    'real-car.html#real-high-basket', 'Zilang Chen, Xi Chen and Hengrun Zhao',
@@ -353,7 +385,7 @@ home_films.each do |id, name|
          "homepage card #{id} must play its own demonstration")
 end
 [home, deformation_portfolio].each_with_index do |html, i|
-  videos = html.scan(/<video\b[^>]*>/)
+  videos = demo_tags(html)
   assert(videos.length == (i.zero? ? home_films.length : 3), "unexpected number of edited demos")
   videos.each do |tag|
     %w[controls muted playsinline].each { |attr| assert(tag.match?(/\b#{attr}\b/), "video missing #{attr}") }
@@ -663,6 +695,8 @@ assert(angkor_portfolio.include?("July 5–8, 2023"),
        "verified RoboCon national-finals dates are missing")
 angkor_required = [
   "National Third Prize",
+  'href="https://github.com/SCUT-RobotIC"',
+  "SCUT RobotIC Lab",
   "Rabbit Robot",
   "laser cutting and 3D printing",
   "fabrication and assembly of the ring pickup mechanism",
@@ -1018,7 +1052,7 @@ all_public_html.each do |html|
   assert(html.include?('class="research-shell"'), "public page does not use the shared research layout")
   assert(!html.include?('plotly.min.js') && !html.include?('mermaid.esm'), "unused diagram library loads on a public page")
   assert(html.include?('id="MathJax-script"') == (html == deformation_portfolio), "MathJax must only load where equations need it")
-  html.scan(/<video\b[^>]*>/).each do |tag|
+  demo_tags(html).each do |tag|
     %w[controls playsinline].each { |attr| assert(tag.match?(/\b#{attr}\b/), "demo missing #{attr}") }
     expected_preload = [home, portfolio].include?(html) ? 'none' : 'metadata'
     assert(tag.include?(%{preload="#{expected_preload}"}) && tag.include?('poster=') && tag.include?('aria-describedby='), "demo must have the correct preload behavior, a poster and a caption")
@@ -1051,8 +1085,8 @@ project_schools.each do |url, codes|
   detail = read_built("#{url[1..-1]}.html")
   assert(detail.scan(mark_pattern) == marks, "school marks differ between detail and listing: #{url}")
 end
-assert(home.scan(mark_pattern).map(&:first).sort == %w[nd penn penn penn scut scut scut],
-       "school marks are missing from the overview")
+assert(home.scan(mark_pattern).map(&:first) == %w[nd] && features.first.scan(mark_pattern).map(&:first) == %w[nd],
+       "only the Notre Dame research feature should have an institution mark on Overview")
 [home, portfolio, deformation_portfolio].each do |html|
   lab = html[%r{<div class="lab-links">(.*?)</div>}m, 1]
   assert(lab && lab.include?('href="https://www.internetofmatter.org/"') &&
@@ -1087,14 +1121,27 @@ all_public_html.each do |html|
          html.include?('class="nav-cursor"'), "shared masthead controls are missing")
   assert(html.include?('/images/penn-shield.png'), "profile must include the Penn shield")
 end
-assert(home.include?('id="pick-place"') && home.include?('/assets/js/robot-arm.js'), "missing pick-and-place animation")
+[[home, "stack"], [portfolio, "sign"]].each do |html, scene|
+  tag = html.scan(/<video class="panda-loop"[^>]*>/)
+  path = "/images/robotics/panda-#{scene}"
+  assert(tag.one? && html[%r{<header class="(?:overview-intro|index-header)">.*?</header>}m].include?(tag.first) &&
+         tag.first.include?(%Q(data-panda="#{path}")) && tag.first.include?(%Q(poster="#{path}.png")) &&
+         %w[muted playsinline loop data-autoplay aria-hidden="true" preload="none"].all? { |attr| tag.first.include?(attr) },
+         "missing or unexpected #{scene} header illustration")
+  %w[.png -light.mp4 -dark.mp4].each do |suffix|
+    assert(File.size?(File.join(ROOT, "_site", path + suffix)), "missing #{scene} illustration asset #{suffix}")
+  end
+end
+(all_public_html - [home, portfolio] + [grasp_page]).each do |html|
+  assert(!html.include?("panda-loop"), "the Panda animation belongs only on Overview and Portfolio")
+end
 %w[deformation-research affordarium stratapose].each do |id|
   assert(home.scan(%{data-film-toggle="#{id}"}).length == 1, "missing or duplicate film control for #{id}")
 end
 portfolio_films = %w[affordarium-high-basket.mp4 stratapose-robot4-pick-and-place.mp4
                      reconstruction-demo.mp4 exoskeleton-demo.mp4 smart-home/web/demo.mp4 ball-robot/web/demo.mp4 water-robot/web/demo.mp4]
 portfolio_films.each { |path| assert(portfolio.include?(%{/#{path}"}), "missing Portfolio film: #{path}") }
-assert(portfolio.scan(/<video\b/).length == portfolio_films.length, "each Portfolio film must occur once")
+assert(demo_tags(portfolio).length == portfolio_films.length, "each Portfolio film must occur once")
 assert(deformation_portfolio.include?('reconstruction-offline.webp') && deformation_portfolio.include?('model-training.webp'), "approved slide pipelines are missing")
 motion = File.read(File.join(ROOT, '_site', 'assets/js/research-motion.js'))
 assert(motion.include?('prefers-reduced-motion') && motion.include?('IntersectionObserver') && motion.include?('state.userPaused'), "preview motion must respect visibility, motion preference and user pause")

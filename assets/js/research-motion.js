@@ -75,6 +75,22 @@ document.addEventListener('DOMContentLoaded', function () {
   videos.forEach(function (video) {
     const state = { visible: false, userPaused: false, systemPauses: 0 };
     states.set(video, state);
+    if (video.dataset.panda) {
+      // The two short renders share a timeline. Load only the current theme.
+      const root = document.documentElement;
+      const selectRender = function () {
+        const theme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+        const source = video.dataset.panda + '-' + theme + '.mp4';
+        if (video.getAttribute('src') === source) return;
+        const time = video.currentTime;
+        pause(video, state);
+        video.setAttribute('src', source);
+        if (time && state.visible && !pausedByUser && !reduce.matches && !saveData) video.currentTime = time;
+        sync(video, state);
+      };
+      selectRender();
+      new MutationObserver(selectRender).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    }
     video.muted = true;
     video.loop = true;
     video.addEventListener('pause', function () {
