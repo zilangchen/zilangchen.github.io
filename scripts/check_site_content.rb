@@ -1125,8 +1125,10 @@ all_public_html.each do |html|
   assert(html.include?('data-motion-toggle') && html.include?('/assets/js/site-navigation.js') &&
          html.include?('class="nav-cursor"'), "shared masthead controls are missing")
   signature = html[%r{<a class="masthead-signature" href="/" aria-label="Zilang Chen home">(.*?)</a>}m, 1]
-  assert(signature && signature.include?("<title>ZILANG</title>") && signature.include?("<path "),
-         "the masthead must link the handwritten ZILANG signature to Overview")
+  assert(signature && signature.include?("<title>Zilang</title>") &&
+         signature.include?('<clipPath id="zilang-dancing-script">') &&
+         signature.include?('clip-path="url(#zilang-dancing-script)"') && signature.include?('<path pathLength="1"'),
+         "the masthead must link the handwritten Dancing Script Zilang signature to Overview")
   assert(html.include?('/images/penn-shield.png'), "profile must include the Penn shield")
 end
 [[home, "stack"], [portfolio, "sign"]].each do |html, scene|

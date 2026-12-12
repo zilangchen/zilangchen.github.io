@@ -31,7 +31,7 @@
     display: flex; align-items: center; height: 44px;
     color: var(--academic-emphasis);
     &:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-    path {
+    g > path {
       stroke-dasharray: 1 1;
       animation: draw-signature var(--dur) linear var(--at) both;
     }
