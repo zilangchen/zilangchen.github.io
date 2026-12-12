@@ -314,10 +314,8 @@ home_forbidden.each do |text|
   assert(!home.include?(text), "CV-style detail remains on the redesigned homepage: #{text}")
 end
 
-home_project_titles = [
-  home_grasp_link,
-  "Zero-Shot Deformation Reconstruction for Soft Robots"
-]
+reconstruction_heading = '<h3><a href="/portfolio/deformation-reconstruction">Zero-Shot Deformation Reconstruction for Soft Robots</a></h3>'
+home_project_titles = [home_grasp_link, reconstruction_heading]
 positions = home_project_titles.map { |title| home.index(title) }
 assert(positions.all? && positions == positions.sort, "Selected Research must lead with GRASP, followed by reconstruction")
 features = home.scan(/<article class="research-feature"[^>]*>(.*?)<\/article>/m).map(&:first)
@@ -333,8 +331,8 @@ assert(demo_tags(home.split('id="selected-title"', 2).first).empty?,
        "homepage demo must not be detached above Selected Research")
 affordarium_site = "https://zilangchen.github.io/affordarium/"
 stratapose_site = "https://zilangchen.github.io/stratapose/"
-assert(features.first.include?('href="/portfolio/deformation-reconstruction"') &&
-       features.first.include?("<summary>My contribution</summary>"), "missing reconstruction project link or contribution")
+assert(features.first.include?(reconstruction_heading) && features.first.include?("<summary>My contribution</summary>"),
+       "the reconstruction feature must show its full academic title as the project link and retain the contribution")
 ["climbing-hand-exo", "ball-picking-robot", "angkor-bloom"].each do |slug|
   assert(home.include?(%{href="/portfolio/#{slug}"}), "missing engineering project: #{slug}")
 end
@@ -1085,8 +1083,15 @@ project_schools.each do |url, codes|
   detail = read_built("#{url[1..-1]}.html")
   assert(detail.scan(mark_pattern) == marks, "school marks differ between detail and listing: #{url}")
 end
-assert(home.scan(mark_pattern).map(&:first) == %w[nd] && features.first.scan(mark_pattern).map(&:first) == %w[nd],
-       "only the Notre Dame research feature should have an institution mark on Overview")
+assert(home.scan(mark_pattern).size == 6 && features.first.scan(mark_pattern).map(&:first) == %w[nd],
+       "Overview must show Notre Dame on reconstruction and five marks in Robotic Systems")
+{
+  "affordarium-title" => "penn", "stratapose-title" => "penn",
+  "exo-card-title" => "scut", "ball-card-title" => "scut", "robocon-card-title" => "scut"
+}.each do |id, code|
+  heading = robotics[%r{<h3 id="#{id}">(.*?)</h3>}m, 1]
+  assert(heading && heading.scan(mark_pattern).map(&:first) == [code], "wrong or missing Overview institution for #{id}")
+end
 [home, portfolio, deformation_portfolio].each do |html|
   lab = html[%r{<div class="lab-links">(.*?)</div>}m, 1]
   assert(lab && lab.include?('href="https://www.internetofmatter.org/"') &&
@@ -1119,6 +1124,9 @@ all_public_html.each do |html|
   assert(html.include?('/assets/js/research-motion.js'), "shared motion controller is missing")
   assert(html.include?('data-motion-toggle') && html.include?('/assets/js/site-navigation.js') &&
          html.include?('class="nav-cursor"'), "shared masthead controls are missing")
+  signature = html[%r{<a class="masthead-signature" href="/" aria-label="Zilang Chen home">(.*?)</a>}m, 1]
+  assert(signature && signature.include?("<title>ZILANG</title>") && signature.include?("<path "),
+         "the masthead must link the handwritten ZILANG signature to Overview")
   assert(html.include?('/images/penn-shield.png'), "profile must include the Penn shield")
 end
 [[home, "stack"], [portfolio, "sign"]].each do |html, scene|

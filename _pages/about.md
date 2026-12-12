@@ -38,9 +38,10 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
       <article class="research-feature project-title-card" id="grasp-tactile">
         <h3>{% include grasp-title-link.html project=grasp %}</h3>
       </article>
+      {% assign reconstruction = site.portfolio | where: "url", "/portfolio/deformation-reconstruction" | first %}
       <article class="research-feature" id="deformation-research">
         <p class="overview-venue project-context">{% include project-marks.html project="deformation-reconstruction" %}IROS 2026 · Second author</p>
-        <h3><a href="{{ '/portfolio/deformation-reconstruction' | relative_url }}" title="Zero-Shot Deformation Reconstruction for Soft Robots">Reconstructing a soft robot’s shape</a></h3>
+        <h3><a href="{{ reconstruction.url | relative_url }}">{{ reconstruction.title | escape }}</a></h3>
         <figure class="overview-demo">
           <video controls muted playsinline preload="none" poster="{{ '/images/portfolio/deformation-reconstruction/web/reconstruction-poster.webp' | relative_url }}" width="1440" height="480" aria-label="Synchronized physical and reconstructed soft-robot motion" aria-describedby="home-demo-caption" loop data-autoplay>
             <source src="{{ '/images/portfolio/deformation-reconstruction/web/reconstruction-demo.mp4' | relative_url }}" type="video/mp4">
@@ -54,7 +55,7 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
           <p>I wrote the sensor acquisition software, collected data and preprocessed the geometry. I used the sensor data to train and evaluate soft-robot reconstruction models.</p>
         </details>
         <div class="overview-actions">
-          <a href="{{ '/portfolio/deformation-reconstruction' | relative_url }}">Explore project <span aria-hidden="true">→</span></a>
+          <a href="{{ reconstruction.url | relative_url }}">Explore project <span aria-hidden="true">→</span></a>
           <a href="https://doi.org/10.1109/IROS61738.2026.11776700">Paper <span aria-hidden="true">↗</span></a>
           <a href="https://arxiv.org/abs/2603.19543">arXiv <span aria-hidden="true">↗</span></a>
           <button type="button" hidden data-film-toggle="deformation-research" aria-label="Pause reconstruction"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
@@ -74,7 +75,7 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
             {% include project-film.html project=system caption_id=caption_id compact=true %}
             <div class="overview-film-body">
               <div class="overview-film-title">
-                <h3 id="{{ key }}-title"><a href="{{ system.external_url }}">{{ system.title }} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></h3>
+                <h3 id="{{ key }}-title">{% include project-marks.html project=key %}<a href="{{ system.external_url }}">{{ system.title }} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></h3>
                 <button type="button" hidden data-film-toggle="{{ key }}" aria-label="Pause {{ system.title }}"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
               </div>
               <p class="system-summary">{{ system.home_summary | escape }}</p>
@@ -97,16 +98,16 @@ excerpt: "Robotics, tactile sensing, and machine learning. M.S.E. student at the
       <div class="engineering-grid">
         <article id="climbing-exoskeleton" class="engineering-card">
           {% include project-film.html src="/images/home/exoskeleton-rig.mp4" poster="/images/home/exoskeleton-rig.webp" caption="Hand exoskeleton gripping the bars of the test rig." caption_id="home-exo-caption" compact=true %}
-          <div class="engineering-copy"><h3 id="exo-card-title"><a href="{{ '/portfolio/climbing-hand-exo' | relative_url }}">Climbing-Assisted Hand Exoskeleton <span aria-hidden="true">↗</span></a></h3><p>Motors help close the fingers, and a ratchet holds the grip.</p></div>
+          <div class="engineering-copy"><h3 id="exo-card-title">{% include project-marks.html project="climbing-hand-exo" %}<a href="{{ '/portfolio/climbing-hand-exo' | relative_url }}">Climbing-Assisted Hand Exoskeleton <span aria-hidden="true">↗</span></a></h3><p>Motors help close the fingers, and a ratchet holds the grip.</p></div>
         </article>
         <article id="ball-collecting" class="engineering-card">
           {% include project-film.html src="/images/home/ball-collection.mp4" poster="/images/home/ball-collection.webp" caption="The collector approaches a ball on the competition floor." caption_id="home-ball-caption" compact=true %}
-          <div class="engineering-copy"><h3 id="ball-card-title"><a href="{{ '/portfolio/ball-picking-robot' | relative_url }}">Ball-Collecting Robot <span aria-hidden="true">↗</span></a></h3><p>Forward motion guides balls of different sizes into a hopper.</p></div>
+          <div class="engineering-copy"><h3 id="ball-card-title">{% include project-marks.html project="ball-picking-robot" %}<a href="{{ '/portfolio/ball-picking-robot' | relative_url }}">Ball-Collecting Robot <span aria-hidden="true">↗</span></a></h3><p>Forward motion guides balls of different sizes into a hopper.</p></div>
         </article>
         <article>
           <a class="engineering-card" href="{{ '/portfolio/angkor-bloom' | relative_url }}" aria-labelledby="robocon-card-title">
             <div class="engineering-visual"><img src="{{ '/images/home/robocon.webp' | relative_url }}" alt="Two SCUT competition robots with their front mechanisms facing the camera." width="640" height="480" loading="lazy" decoding="async"></div>
-            <div class="engineering-copy"><h3 id="robocon-card-title">ROBOCON 2023 <span aria-hidden="true">↗</span></h3><p>Two robots from SCUT’s RobotIC Lab collect rings and toss them onto poles.</p></div>
+            <div class="engineering-copy"><h3 id="robocon-card-title">{% include project-marks.html project="angkor-bloom" %}ROBOCON 2023 <span aria-hidden="true">↗</span></h3><p>Two robots from SCUT’s RobotIC Lab collect rings and toss them onto poles.</p></div>
           </a>
         </article>
       </div>

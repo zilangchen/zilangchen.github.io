@@ -140,8 +140,10 @@ html[data-theme="dark"] {
   .engineering-card:hover .engineering-visual > img { transform: scale(1.025); }
   .system-link:hover > span, .engineering-card:hover .engineering-copy h3 span { transform: translate(2px, -2px); }
 }
-@media (min-width: 621px) and (max-width: 880px) {
-  .engineering-section .engineering-grid { grid-template-columns: 1fr; }
+@media (max-width: 1060px) {
+  .profile-home .engineering-grid { grid-template-columns: 1fr; }
+}
+@media (min-width: 621px) and (max-width: 1060px) {
   .profile-home .engineering-card { grid-template-columns: minmax(160px, 34%) 1fr; grid-template-rows: 1fr; }
   .engineering-copy { align-self: center; }
 }
