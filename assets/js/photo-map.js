@@ -92,6 +92,161 @@
     return {update,current};
   }
 
+  // Prefer recognizable prints when several places share one pin. Only
+  // candidates in the current year and cluster can become its cover.
+  const covers = [
+    'e1641229d353afa9', '0825021351590645', 'ceeff424040a168f', 'bf682160efc2968a',
+    '3a8bfe2f948eeca7', 'd3ed2b64b83a0b09', 'b413a7570dc023eb', 'b4739ab84f2ca68d',
+    '5dbf7212ed268bb8', 'cf58953ee2e694eb', 'c07e4796d38e9332', 'db9a542010b58322',
+    'a9702f4a246b3089', '91dee4619c794dda', '2199ac53a4d56046', 'd7e7f153bc661815',
+    'c60308d0d34c9e4d', '7926f3f8ee073ba2', '9086ea186bb9ce53', '3d999dd8c7a41e10',
+    '43eeb9741d462549', 'f2306cffcce8a165', '9a82c7fe59aec795', '2f13ddb182a29aea',
+    'd5139054faeb795d', 'b17ca97ce2de0422', 'f6c997ff263910fe'
+  ];
+  const priority = new Map(covers.map((id,i) => [id,i]));
+  function coverOf(items) {
+    const rank = photo => priority.get(photo.id) ?? covers.length;
+    return items.reduce((a,b) => rank(a) <= rank(b) ? a : b);
+  }
+
+  // The relief is a local, north-up Web Mercator plate. Its 1/14-world
+  // bleed on both sides leaves room for photos along the date line.
+  function createAtlas(map, L, directory, tileStatus) {
+    const container = map.getContainer();
+    const range = 180 + 360 / 14;
+    const extent = [[-85.05112878,-range],[85.05112878,range]];
+    const credit = '<a href="https://www.naturalearthdata.com/">Natural Earth</a>';
+    const detail = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      className:'atlas-detail', noWrap:true, maxZoom:19, bounds:[[-85.05112878,-180],[85.05112878,180]],
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    });
+    let relief, theme, unavailable=false, failed=false;
+    detail.on('loading', () => { failed=false; });
+    detail.on('tileerror', () => { failed=true; if (map.hasLayer(detail)) tileStatus(true); });
+    detail.on('load', () => { if (map.hasLayer(detail)) tileStatus(failed); });
+    function background() {
+      if (!container.clientWidth) return;
+      const close = map.getZoom() >= 4.5;
+      const next = document.documentElement.dataset.theme==='dark' ? 'twilight' : 'daylight';
+      if (close || unavailable) {
+        if (relief) { relief.remove(); relief=null; }
+        if (!map.hasLayer(detail)) detail.addTo(map);
+      } else if (!relief || next!==theme) {
+        detail.remove();
+        tileStatus(false);
+        if (relief) relief.remove();
+        theme=next;
+        relief=L.imageOverlay(directory + theme + '.webp',extent,{
+          attribution:credit,alt:'',className:'atlas-relief'
+        });
+        relief.on('error', event => {
+          if (event.target !== relief) return;
+          unavailable=true;
+          redraw();
+        }).addTo(map);
+      }
+      container.classList.toggle('atlas-overview',!close && !unavailable);
+    }
+    new MutationObserver(background).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+    // Project the names separately from the relief. Keep the type
+    // sharp and omit any label that would compete with a photograph.
+    const names = [
+      [6,19,'Africa'],[-13,-60,'South America'],[50,88,'Asia'],[58,-105,'North America'],
+      [-25,133,'Australia'],[50,14,'Europe'],[73,-42,'Greenland'],
+      [24,-40,'North Atlantic',true],[-17,78,'Indian Ocean',true],[4,-138,'Pacific Ocean',true],
+      [-33,-19,'South Atlantic',true],
+      [37,9,'Mediterranean Sea',true,3.2],[56,3,'North Sea',true,3.2],
+      [43,35,'Black Sea',true,3.2],[65,-7,'Norwegian Sea',true,3],
+      [23,63,'Arabian Sea',true,3],[15,89,'Bay of Bengal',true,3.5],
+      [18,114,'South China Sea',true,3.5],[-29,159,'Tasman Sea',true,3],
+      [25,-89,'Gulf of Mexico',true,3.5],[16,-75,'Caribbean Sea',true,3.3],
+      [60,-85,'Hudson Bay',true,3],[51,-137,'Gulf of Alaska',true,3.2],
+      [24,9,'Sahara',false,2.8],[46,10,'Alps',false,3.5],
+      [41,76,'Tian Shan',false,3.5],[29,87,'Himalayas',false,3.1],
+      [46,-114,'Rocky Mountains',false,3.5],[-22,-68,'Andes',false,3.4]
+    ];
+    const labels = names.map(([lat,lon,text,water,minZoom=0])=>{
+      const el=document.createElement('span');
+      el.className=water ? 'atlas-water' : 'atlas-land';
+      el.textContent=text;
+      el.setAttribute('aria-hidden','true');
+      L.marker([lat,lon],{keyboard:false,interactive:false,pane:'overlayPane',
+        icon:L.divIcon({html:el,className:'atlas-label',iconSize:[0,0]})}).addTo(map);
+      return {el,minZoom};
+    });
+    function align() {
+      if (!container.clientWidth) return;
+      const bounds=container.getBoundingClientRect();
+      const occupied=Array.from(container.querySelectorAll('.photo-map-icon, .map-print, .leaflet-control'),node=>node.getBoundingClientRect());
+      const zoom=map.getZoom();
+      const visible=container.classList.contains('atlas-overview') && (bounds.width>=420 || zoom>2);
+      for (const {el,minZoom} of labels) {
+        el.style.visibility='hidden';
+        if (!visible || zoom<minZoom) continue;
+        const box=el.getBoundingClientRect();
+        if (box.left<bounds.left+6 || box.right>bounds.right-6 || box.top<bounds.top+6 || box.bottom>bounds.bottom-6) continue;
+        if (occupied.some(b=>box.right>b.left-8 && box.left<b.right+8 && box.bottom>b.top-8 && box.top<b.bottom+8)) continue;
+        el.style.visibility='visible';
+        occupied.push(box);
+      }
+    }
+    function redraw() { background(); arrangePrints(container); align(); }
+    map.on('zoomend', background);
+    return redraw;
+  }
+
+  // Keep the geographic point stationary. The print can sit on any side
+  // of it, e.g. below a northern pin or to the left of New Zealand.
+  function arrangePrints(container) {
+    const frame = container.getBoundingClientRect();
+    if (!frame.width) return;
+    const compact=frame.width<540;
+    const w=compact ? 44 : 60, h=compact ? 34 : 46;
+    const pins=[];
+    for (const print of container.querySelectorAll('.map-print')) {
+      const icon=print.closest('.photo-map-icon');
+      const box=icon.getBoundingClientRect();
+      const x=Math.round(box.left-frame.left+box.width/2);
+      const y=Math.round(box.top-frame.top+box.height/2);
+      if (x<0 || y<0 || x>frame.width || y>frame.height) continue;
+      pins.push({x,y,print,icon});
+    }
+    const placed=Array.from(container.querySelectorAll('.leaflet-control'),node=>{
+      const b=node.getBoundingClientRect();
+      return {x:b.left-frame.left+b.width/2,y:b.top-frame.top+b.height/2,w:b.width,h:b.height};
+    });
+    pins.sort((a,b)=>b.print.dataset.count-a.print.dataset.count);
+    for (const pin of pins) {
+      let best,low=Infinity;
+      const dy=h/2+14,dx=w/2+14;
+      for (const [x,y] of [[0,-dy],[0,dy],[-dx,0],[dx,0],[-dx,-dy],[dx,-dy],[-dx,dy],[dx,dy],[0,-2*dy],[0,2*dy],[-2*dx,0],[2*dx,0]]) {
+        const cx=Math.max(w/2+6,Math.min(frame.width-w/2-11,pin.x+x));
+        const cy=Math.max(h/2+11,Math.min(frame.height-h/2-6,pin.y+y));
+        const offsetX=cx-pin.x, offsetY=cy-pin.y;
+        let score=Math.hypot(x,y)+2*Math.hypot(offsetX-x,offsetY-y);
+        for (const p of placed) {
+          score+=Math.max(0,(p.w+w)/2+13-Math.abs(p.x-cx))*Math.max(0,(p.h+h)/2+13-Math.abs(p.y-cy));
+        }
+        for (const p of pins) {
+          if (Math.abs(p.x-cx)<w/2+6 && Math.abs(p.y-cy)<h/2+6) score+=500;
+        }
+        if (score<low) {
+          best={x:cx,y:cy,w,h,offsetX,offsetY};
+          low=score;
+        }
+      }
+      placed.push(best);
+      const {offsetX,offsetY}=best;
+      const style=pin.icon.style;
+      style.setProperty('--print-x',offsetX+'px');
+      style.setProperty('--print-y',offsetY+'px');
+      style.setProperty('--line-length',Math.hypot(offsetX,offsetY)+'px');
+      style.setProperty('--line-angle',Math.atan2(offsetY,offsetX)+'rad');
+      pin.icon.setAttribute('aria-label',pin.print.title);
+    }
+  }
+
   function initialize() {
     const root = document.querySelector('.photo-map-page');
     if (!root) return;
@@ -118,14 +273,35 @@
     const strip = root.querySelector('.orbit-strip');
     const prints = strip.querySelector('.orbit-prints');
     const close = strip.querySelector('[data-orbit="close"]');
-    const finder = placeFinder(root, items => {
+    function choosePlace(items) {
       if (panel.hidden) {
         selectPlace(items);
         fitSelection = true;
         scheduleMapUpdate();
         if (controls.querySelector('[data-places]').matches(':focus-visible')) close.focus({preventScroll:true});
       } else orbit.locate(items[0].point.id);
-    });
+    }
+    const finder = placeFinder(root, choosePlace);
+    const shelf = mapSection.querySelector('.map-shelf');
+    function showStops(groups) {
+      shelf.replaceChildren();
+      const stops=Array.from(groups.values()).map(items=>({items,cover:coverOf(items)}));
+      stops.sort((a,b)=>(priority.get(a.cover.id) ?? Infinity)-(priority.get(b.cover.id) ?? Infinity));
+      for (const {items,cover} of stops) {
+        const button=document.createElement('button');
+        const img=document.createElement('img');
+        img.src=cover.image.dataset.thumbnail;
+        img.alt='';
+        const label=document.createElement('span');
+        label.textContent=cover.point.name.replace(/ area$/,'');
+        button.type='button';
+        button.dataset.city=cover.point.id;
+        button.append(img,label);
+        button.onclick=()=>choosePlace(items);
+        shelf.append(button);
+      }
+      shelf.scrollLeft=0;
+    }
     const switcher = root.querySelector('.orbit-switch');
     const fallback = root.querySelector('#photo-fallback');
     let orbit, flat = location.hash === '#photo-map' || location.hash === '#photo-map-heading';
@@ -138,7 +314,7 @@
     let unlocated = false;
     let placeIds = null, selected = null;
     let map;
-    let group;
+    let group, redrawAtlas;
     let mapped = [];
     let fitSelection = false;
     let updateFrame = 0;
@@ -176,6 +352,7 @@
       placeIds = items ? new Set(items.map(item => item.id)) : null;
       selected = items?.[0]?.point || null;
       finder.current(selected);
+      for (const button of shelf.children) button.setAttribute('aria-pressed',String(button.dataset.city===selected?.id));
       strip.hidden = !selected;
       prints.replaceChildren();
       if (selected) {
@@ -195,9 +372,9 @@
     }
     function minimumZoom() {
       const size = map.getSize();
-      // A single, non-wrapping world must cover both dimensions of the frame.
+      // The relief plate includes a narrow margin beyond the date line.
       const worldSize = map.getPixelWorldBounds(0).getSize();
-      const coverZoom = Math.log2(Math.max(size.x / worldSize.x, size.y / worldSize.y));
+      const coverZoom = Math.log2(Math.max((size.x+2)*.98 / worldSize.x, (size.y+2) / worldSize.y));
       const snap = map.options.zoomSnap;
       return Math.max(0, Math.ceil(coverZoom / snap) * snap);
     }
@@ -214,7 +391,8 @@
       if (pane.contains('leaflet-zoom-anim') || pane.contains('leaflet-cluster-anim')) return;
       map.invalidateSize({pan: !fitSelection});
       const minZoom = minimumZoom();
-      if (!fitSelection && minZoom === map.getMinZoom()) return;
+      if (!fitSelection && minZoom === map.getMinZoom()) { redrawAtlas(); return; }
+      if (map.getZoom() === map.getMinZoom()) fitSelection = true;
       // A detached group builds its grid for the final zoom range when re-added.
       map.removeLayer(group);
       group.clearLayers();
@@ -225,12 +403,13 @@
           map.setView([selected.latitude,selected.longitude],Math.max(minZoom,7),{animate:false});
         } else {
           const bounds = L.latLngBounds(mapped.map(photo => [photo.point.latitude, photo.point.longitude]));
-          map.fitBounds(bounds, {paddingTopLeft: [32,64], paddingBottomRight: [32,32], maxZoom: 5, animate: false});
+          map.fitBounds(bounds, {paddingTopLeft: [45,46], paddingBottomRight: [45,42], maxZoom: 5, animate: false});
         }
         fitSelection = false;
       }
       group.addLayers(mapped.map(photo => markers.get(photo.id)));
       map.addLayer(group);
+      redrawAtlas();
       updateMapNotice();
     }
     function refreshMap(reindex=true) {
@@ -244,6 +423,7 @@
           groups.get(id).push(photo);
         }
         finder.update(groups);
+        showStops(groups);
         finder.current(selected);
       }
       const useGlobe = !!orbit && !flat && !!mapped.length;
@@ -311,56 +491,61 @@
     renderGallery();
     refreshMap();
 
+    // A direct map link can be interactive before the globe finishes
+    // decoding. Exposing the switch must not refit the visitor's map.
+    function finishLoading(controller) {
+      pending=false;
+      orbit=controller;
+      if (flat && !mapSection.hidden) {
+        controls.querySelector('.atlas-views').hidden=!orbit;
+        if (orbit) orbit.activate(false);
+      } else refreshMap(false);
+    }
     function fail(error) {
       console.warn('Using the flat photo map.', error);
-      pending = false;
-      orbit = null;
       panel.hidden = true;
-      refreshMap();
+      finishLoading(null);
     }
     if (window.initPhotoOrbit) {
-      window.initPhotoOrbit(root,selectPlace,fail).then(controller => {
-        pending = false;
-        orbit = controller;
-        refreshMap(false);
-      }).catch(fail);
+      window.initPhotoOrbit(root,selectPlace,fail).then(finishLoading).catch(fail);
     }
 
     function createMap() {
-      map = L.map('photo-map', {scrollWheelZoom: false, minZoom: 0, maxZoom: 10, zoomSnap: 0.25,
+      map = L.map('photo-map', {scrollWheelZoom: false, minZoom: 0, maxZoom: 10, zoomSnap: 0.025,
         maxBounds: [[-85.05112878, -180], [85.05112878, 180]], maxBoundsViscosity: 1,
         zoomAnimation: !reducedMotion, fadeAnimation: !reducedMotion, markerZoomAnimation: !reducedMotion});
-      map.on('resize zoomend', scheduleMapUpdate);
-      map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
-      map.attributionControl.addAttribution('City locations: <a href="https://www.geonames.org/">GeoNames</a>');
-      const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19, noWrap: true, bounds: [[-85.05112878, -180], [85.05112878, 180]], attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-      }).addTo(map);
-      tiles.on('tileerror', () => {
-        tileError = true;
+      map.on('resize zoomend moveend',scheduleMapUpdate);
+      map.attributionControl.setPrefix(false);
+      L.control.scale({imperial:false,maxWidth:95}).addTo(map);
+      const el=map.getContainer();
+      redrawAtlas=createAtlas(map,L,el.dataset.atlas,failed=>{
+        tileError=failed;
         updateMapNotice();
       });
-      tiles.on('loading', () => { tileError = false; });
-      tiles.on('load', updateMapNotice);
-      function photoIcon(photo, count) {
-        const frame = document.createElement('div');
-        frame.className = 'photo-map-pin';
-        const image = document.createElement('img');
-        image.src = photo.image.dataset.thumbnail; image.alt = ''; image.loading = 'lazy';
-        frame.appendChild(image);
-        if (count) {
-          const badge = document.createElement('span'); badge.className = 'photo-map-pin__count'; badge.setAttribute('aria-hidden', 'true'); badge.textContent = count;
-          frame.appendChild(badge);
-          const label = document.createElement('span'); label.className = 'photo-visually-hidden'; label.textContent = `${count} photographs. Zoom in to explore.`; frame.appendChild(label);
+      function photoIcon(items) {
+        const frame=document.createElement('div');
+        frame.className='map-print';
+        frame.dataset.count=items.length;
+        const cities=[...new Set(items.map(item=>item.point.name))];
+        frame.title=(cities.length>2 ? cities.length+' places' : cities.join(' / '))+' · '+items.length+(items.length===1?' photograph':' photographs');
+        const image=document.createElement('img');
+        image.src=coverOf(items).image.dataset.thumbnail;
+        image.alt='';
+        frame.append(image);
+        if (items.length>1) {
+          const badge=document.createElement('span');
+          badge.textContent=items.length;
+          badge.setAttribute('aria-hidden','true');
+          frame.append(badge);
         }
-        return L.divIcon({html: frame, className: 'photo-map-icon', iconSize: [52, 58], iconAnchor: [26, 58], popupAnchor: [0, -56]});
+        return L.divIcon({html:frame,className:'photo-map-icon',iconSize:[18,18],iconAnchor:[9,9],popupAnchor:[0,-62]});
       }
       const byId = new Map(photos.map(photo => [photo.id, photo]));
-      group = L.markerClusterGroup({maxClusterRadius: 65, showCoverageOnHover: false, animate: !reducedMotion,
-        spiderfyOnMaxZoom: true, zoomToBoundsOnClick: true,
-        iconCreateFunction: cluster => photoIcon(byId.get(cluster.getAllChildMarkers()[0].options.photoId), cluster.getChildCount())});
+      group = L.markerClusterGroup({maxClusterRadius: zoom => [34,48,66][zoom] ?? 78, showCoverageOnHover: false, animate: !reducedMotion,
+        spiderfyOnMaxZoom: false, zoomToBoundsOnClick: false,
+        iconCreateFunction: cluster => photoIcon(cluster.getAllChildMarkers().map(m=>byId.get(m.options.photoId)))});
       photos.filter(photo => photo.point).forEach(photo => {
-        const marker = L.marker([photo.point.latitude, photo.point.longitude], {icon: photoIcon(photo),
+        const marker = L.marker([photo.point.latitude, photo.point.longitude], {icon: photoIcon([photo]),
           title: photo.image.alt, alt: photo.image.alt, photoId: photo.id, keyboard: true});
         const popup = document.createElement('div'); popup.className = 'photo-map-popup';
         const open = document.createElement('button'); open.type = 'button'; open.setAttribute('aria-label', `View photograph: ${photo.image.alt}`);
@@ -382,12 +567,21 @@
         if (fitSelection) return;
         if (event.type === 'clusterkeypress' && event.originalEvent?.keyCode !== 13) return;
         const items=event.layer.getAllChildMarkers().map(marker=>byId.get(marker.options.photoId));
-        if (items.every(item=>item.point.id===items[0].point.id)) selectPlace(items);
-        else {
-          selectPlace(null);
-          placeIds = new Set(items.map(item=>item.id));
-          renderGallery();
+        // Several photos at a single city share one real anchor. Use the
+        // album strip for that city instead of fanning markers across it.
+        if (items.every(item=>item.point.id===items[0].point.id)) {
+          if (selected?.id===items[0].point.id) coverOf(items).link.click();
+          else choosePlace(items);
+          return;
         }
+        selectPlace(null);
+        placeIds = new Set(items.map(item=>item.id));
+        renderGallery();
+        const bounds = event.layer.getBounds();
+        const padding = [48,54];
+        if (map.getBoundsZoom(bounds,false,[96,108]) > map.getZoom()) {
+          map.fitBounds(bounds,{padding,animate:!reducedMotion});
+        } else map.setView(bounds.getCenter(),map.getZoom()+1,{animate:!reducedMotion});
       });
       group.on('animationend', scheduleMapUpdate);
     }
