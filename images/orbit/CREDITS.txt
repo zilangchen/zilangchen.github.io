@@ -1,0 +1,27 @@
+Earth textures © Solar System Scope (INOVE), based on NASA imagery.
+https://www.solarsystemscope.com/textures/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+The Earth day map was resized and re-encoded. The clouds and specular maps
+were converted to grayscale JPEG. The night map is unchanged. These are
+artistic composites for visualization and do not show current conditions.
+
+day.jpg
+https://www.solarsystemscope.com/textures/download/8k_earth_daymap.jpg
+night.jpg
+https://www.solarsystemscope.com/textures/download/2k_earth_nightmap.jpg
+clouds.jpg
+https://www.solarsystemscope.com/textures/download/2k_earth_clouds.jpg
+water.jpg
+https://www.solarsystemscope.com/textures/download/2k_earth_specular_map.tif
+
+The Milky Way panorama and the textures of the Sun, Moon, Jupiter and Saturn
+are also by Solar System Scope (INOVE), CC BY 4.0. The last four were resized
+to 512 × 256 and re-encoded. The camera path, scales and lighting are artistic.
+
+https://www.solarsystemscope.com/textures/download/2k_stars_milky_way.jpg
+https://www.solarsystemscope.com/textures/download/2k_sun.jpg
+https://www.solarsystemscope.com/textures/download/2k_moon.jpg
+https://www.solarsystemscope.com/textures/download/2k_jupiter.jpg
+https://www.solarsystemscope.com/textures/download/2k_saturn.jpg

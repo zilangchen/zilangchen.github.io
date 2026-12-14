@@ -19,6 +19,12 @@
     const clearButton = root.querySelector('[data-clear-place]');
     const mapSection = root.querySelector('.photo-map-section');
     const notice = root.querySelector('.photo-map-notice');
+    const panel = root.querySelector('.orbit');
+    const button = root.querySelector('[data-show-globe]');
+    const switcher = root.querySelector('.orbit-switch');
+    const fallback = root.querySelector('#photo-fallback');
+    let orbit, flat = location.hash === '#photo-map' || location.hash === '#photo-map-heading';
+    let pending = !flat && !!window.initPhotoOrbit;
     const L = window.L;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let year = new URLSearchParams(window.location.search).get('year') || 'all';
@@ -94,9 +100,21 @@
     function refreshMap() {
       if (map) map.closePopup();
       mapped = unlocated ? [] : yearPhotos().filter(photo => photo.point);
-      mapSection.hidden = !mapped.length;
+      const useGlobe = !!orbit && !flat && !!mapped.length;
+      const loading = pending && !!mapped.length;
+      fallback.classList.toggle('photo-visually-hidden',useGlobe || loading);
+      root.classList.toggle('orbit-loading',loading);
+      switcher.hidden = !mapped.length;
+      switcher.classList.toggle('photo-visually-hidden',useGlobe || loading);
+      button.hidden = !flat || !orbit;
+      mapSection.hidden = useGlobe || loading || !mapped.length;
+      root.querySelector('.orbit-note').hidden = !useGlobe;
+      if (orbit) {
+        orbit.activate(useGlobe);
+        if (useGlobe) orbit.update(mapped);
+      }
       fitSelection = true;
-      if (L && L.markerClusterGroup) scheduleMapUpdate();
+      if (L && L.markerClusterGroup && !mapSection.hidden) scheduleMapUpdate();
     }
     yearButtons.forEach(button => button.addEventListener('click', () => {
       year = button.dataset.year;
@@ -107,7 +125,7 @@
       renderGallery(); refreshMap();
     }));
     unlocatedButton.addEventListener('click', () => { unlocated = !unlocated; placeIds = null; renderGallery(); refreshMap(); });
-    clearButton.addEventListener('click', () => { placeIds = null; renderGallery(); });
+    clearButton.addEventListener('click', () => { placeIds = null; orbit?.clear(); renderGallery(); });
     root.querySelector('[data-map-reset]').addEventListener('click', () => { placeIds = null; unlocated = false; renderGallery(); refreshMap(); });
     renderGallery();
     if (!L || !L.markerClusterGroup) {
@@ -117,6 +135,39 @@
       notice.hidden = false;
     }
     refreshMap();
+
+    function useFlat() {
+      flat = true;
+      refreshMap();
+      button.focus({preventScroll: true});
+      switcher.scrollIntoView({block:'start',behavior:'instant'});
+    }
+    function fail(error) {
+      console.warn('Using the flat photo map.', error);
+      pending = false;
+      orbit = null;
+      panel.hidden = true;
+      refreshMap();
+    }
+    button.addEventListener('click', () => {
+      flat = false;
+      placeIds = null;
+      renderGallery();
+      refreshMap();
+      panel.querySelector('canvas').focus({preventScroll: true});
+      panel.scrollIntoView({block:'start',behavior:'instant'});
+    });
+    if (window.initPhotoOrbit) {
+      window.initPhotoOrbit(root, items => {
+        placeIds = items ? new Set(items.map(item => item.id)) : null;
+        renderGallery();
+      }, useFlat, fail).then(controller => {
+        pending = false;
+        orbit = controller;
+        if (!flat) refreshMap();
+        else button.hidden = !mapped.length;
+      }).catch(fail);
+    }
 
     function createMap() {
       map = L.map('photo-map', {scrollWheelZoom: false, minZoom: 0, maxZoom: 10, zoomSnap: 0.25,

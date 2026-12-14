@@ -464,8 +464,9 @@ html.motion-paused {
   &--ucla { box-sizing: border-box; width: 80px; height: 32px; background: #2774ae; padding: 6px 9px; }
 }
 html[data-theme="dark"] .research-frame img.school-mark--nd {
-  box-sizing: content-box;
-  background: white; padding: 5px 7px; border-radius: 4px;
+  /* The original PNG has a transparent background. Use its alpha as a
+     single-colour mark on dark surfaces without altering the logo's size. */
+  filter: brightness(0) invert(.94);
 }
 .project-context {
   display: flex;

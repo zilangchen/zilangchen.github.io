@@ -1,0 +1,36 @@
+<div class="orbit" hidden data-images="{{ '/images/orbit/' | relative_url }}" role="region" aria-label="Photographs around the world">
+  <div class="orbit-scene">
+    <canvas class="orbit-earth" tabindex="0" role="group" aria-label="Photo globe. Drag or use arrow keys to rotate. Use plus and minus to zoom. Choose a city with Places."></canvas>
+    <div class="orbit-shade"></div>
+    <canvas class="orbit-stars" aria-hidden="true"></canvas>
+    <div class="orbit-pins"></div>
+    <div class="orbit-heading">
+      <div class="orbit-title" aria-hidden="true">Places &amp; moments.</div>
+      <button type="button" class="orbit-cover" aria-label="Open featured photograph"><img alt=""></button>
+      <div class="orbit-caption">
+        <button type="button" data-orbit="locate"><strong></strong><time></time></button>
+        <button type="button" data-orbit="prev" aria-label="Previous featured photograph">←</button>
+        <button type="button" data-orbit="next" aria-label="Next featured photograph">→</button>
+      </div>
+    </div>
+    <div class="orbit-actions">
+      <button type="button" data-orbit="replay" aria-label="Replay the journey" title="Replay the journey"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Replay</button>
+      <button type="button" data-orbit="skip">Skip intro <span aria-hidden="true">→</span></button>
+    </div>
+    <div class="orbit-tools">
+      <label><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Places
+        <select aria-label="Choose a location"></select>
+      </label>
+      <button type="button" data-orbit="map"><i class="fa-solid fa-map" aria-hidden="true"></i> Map</button>
+      <a href="#photo-collection">Browse<span> photographs</span> ↓</a>
+      <span class="orbit-hint">Drag to rotate</span>
+      <button type="button" data-orbit="reset" aria-label="Reset globe" title="Reset globe"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>
+      <button type="button" data-orbit="out" aria-label="Zoom out">−</button>
+      <button type="button" data-orbit="in" aria-label="Zoom in">+</button>
+    </div>
+  </div>
+  <div class="orbit-strip" hidden>
+    <div class="orbit-place"><strong></strong><span></span><button type="button" data-orbit="close" aria-label="Clear location">×</button></div>
+    <div class="orbit-prints" role="group" aria-label="Photographs at this location"></div>
+  </div>
+</div>

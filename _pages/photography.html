@@ -7,21 +7,27 @@ author_profile: false
 photo_map: true
 ---
 <div class="research-project photography-page photo-map-page" data-photo-album>
-  <header class="photo-hero">
+  <header class="photo-hero" id="photo-fallback">
     <p class="research-eyebrow">Photography · Zilang Chen</p>
     <h1>Places &amp; moments.</h1>
   </header>
+  <div class="photo-map-heading orbit-switch" hidden>
+    <h2 id="photo-map-heading">Around the world</h2>
+    <button type="button" data-show-globe hidden>Return to globe ↑</button>
+  </div>
+  {% include photo-orbit.html %}
   {% assign albums = site.data.photography.albums %}
   <nav class="photo-filters" aria-label="Filter photographs by year" hidden>
     <button type="button" data-year="all" aria-pressed="true">All years</button>
     {% for album in albums %}<button type="button" data-year="{{ album.year }}" aria-pressed="false">{% if album.year == 'undated' %}Undated{% else %}{{ album.label }}{% endif %}</button>{% endfor %}
   </nav>
   <section class="photo-map-section" aria-labelledby="photo-map-heading" hidden>
-    <div class="photo-map-heading"><h2 id="photo-map-heading">Around the world</h2><a href="#photo-collection">Browse photographs <span aria-hidden="true">↓</span></a></div>
+    <div class="photo-map-heading"><a href="#photo-collection">Browse photographs <span aria-hidden="true">↓</span></a></div>
     <div id="photo-map" role="region" aria-label="Approximate city and area locations. Use plus and minus to zoom, or drag to explore."></div>
     <div class="photo-map-bottom"><p>Approximate city and area locations.</p><button type="button" data-map-reset>Show all locations</button></div>
     <p class="photo-map-notice" role="status" hidden></p>
   </section>
+  <p class="orbit-note" hidden>Approximate city and area locations from <a href="https://www.geonames.org/">GeoNames</a> · <a href="{{ '/images/orbit/CREDITS.txt' | relative_url }}">Texture credits</a></p>
   <section id="photo-collection" aria-labelledby="photo-collection-title">
     <div class="photo-collection-heading"><div><h2 id="photo-collection-title">The collection</h2><p id="photo-count" role="status" aria-live="polite">{% assign total = 0 %}{% for album in albums %}{% assign total = total | plus: album.photos.size %}{% endfor %}{{ total }} photographs</p></div>
       <div class="photo-location-filters" hidden><button type="button" data-unlocated aria-pressed="false">Without location</button><button type="button" data-clear-place hidden>Clear place selection ×</button></div>
