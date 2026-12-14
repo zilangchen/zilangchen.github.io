@@ -308,6 +308,14 @@
       "source": "https://www.geonames.org/5368361/"
     },
     {
+      "id": "geonames-6087892",
+      "name": "Niagara Falls",
+      "country": "CA",
+      "latitude": 43.1,
+      "longitude": -79.07,
+      "source": "https://www.geonames.org/6087892/"
+    },
+    {
       "id": "geonames-6204696",
       "name": "Queenstown",
       "country": "NZ",
@@ -330,6 +338,14 @@
       "latitude": -20.27,
       "longitude": 148.71,
       "source": "https://www.geonames.org/6354936/"
+    },
+    {
+      "id": "geonames-726130",
+      "name": "Tvarditsa area",
+      "country": "BG",
+      "latitude": 42.7,
+      "longitude": 25.9,
+      "source": "https://www.geonames.org/726130/"
     },
     {
       "id": "geonames-745044",

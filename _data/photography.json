@@ -1285,6 +1285,32 @@
           "thumbnail": "/images/photography/thumbs/c0235e15e43707a1.webp"
         },
         {
+          "id": "0e791a59ded01891",
+          "year": "2025",
+          "url": "/images/photography/0e791a59ded01891.webp",
+          "alt": "A crescent moon hangs above a towering cloud at dusk.",
+          "caption": "",
+          "width": 1200,
+          "height": 1600,
+          "format": "portrait",
+          "order": 100,
+          "date": "2025-07-27",
+          "thumbnail": "/images/photography/thumbs/0e791a59ded01891.webp"
+        },
+        {
+          "id": "4f36e48a60e4b24d",
+          "year": "2025",
+          "url": "/images/photography/4f36e48a60e4b24d.webp",
+          "alt": "A pale trail rises through blue haze beyond an airplane wing.",
+          "caption": "",
+          "width": 1200,
+          "height": 1600,
+          "format": "portrait",
+          "order": 100,
+          "date": "2025-12-01",
+          "thumbnail": "/images/photography/thumbs/4f36e48a60e4b24d.webp"
+        },
+        {
           "id": "d8adf5f4840887e2",
           "year": "2025",
           "url": "/images/photography/d8adf5f4840887e2.webp",
@@ -2563,6 +2589,32 @@
           "order": 40,
           "date": "2024-08-14",
           "thumbnail": "/images/photography/thumbs/75c1db796348220b.webp"
+        },
+        {
+          "id": "dea2371672fd8554",
+          "year": "2024",
+          "url": "/images/photography/dea2371672fd8554.webp",
+          "alt": "Sunlight breaks through low clouds over the ridges of a mountain valley.",
+          "caption": "",
+          "width": 1200,
+          "height": 1600,
+          "format": "portrait",
+          "order": 100,
+          "date": "2024-08-13",
+          "thumbnail": "/images/photography/thumbs/dea2371672fd8554.webp"
+        },
+        {
+          "id": "9086ea186bb9ce53",
+          "year": "2024",
+          "url": "/images/photography/9086ea186bb9ce53.webp",
+          "alt": "A turquoise lake reflects the forest and clouds between steep mountains.",
+          "caption": "",
+          "width": 1600,
+          "height": 1083,
+          "format": "landscape",
+          "order": 100,
+          "date": "2024-08-14",
+          "thumbnail": "/images/photography/thumbs/9086ea186bb9ce53.webp"
         }
       ]
     },
@@ -2621,6 +2673,38 @@
           "order": 37,
           "date": "2023-08-11",
           "thumbnail": "/images/photography/thumbs/3017c847ac456801.webp"
+        }
+      ]
+    },
+    {
+      "year": "2019",
+      "label": "2019",
+      "photos": [
+        {
+          "id": "4e5f6e84f6f0a06f",
+          "year": "2019",
+          "url": "/images/photography/4e5f6e84f6f0a06f.webp",
+          "alt": "An aerial view of the curved brink of Horseshoe Falls and its rising plume of mist.",
+          "caption": "",
+          "width": 1200,
+          "height": 1600,
+          "format": "portrait",
+          "order": 100,
+          "date": "2019-08-11",
+          "thumbnail": "/images/photography/thumbs/4e5f6e84f6f0a06f.webp"
+        },
+        {
+          "id": "dffc3e12bce5f66b",
+          "year": "2019",
+          "url": "/images/photography/dffc3e12bce5f66b.webp",
+          "alt": "White rapids wind past the riverfront buildings below Niagara Falls.",
+          "caption": "",
+          "width": 1200,
+          "height": 1600,
+          "format": "portrait",
+          "order": 100,
+          "date": "2019-08-11",
+          "thumbnail": "/images/photography/thumbs/dffc3e12bce5f66b.webp"
         }
       ]
     },
