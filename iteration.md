@@ -549,3 +549,7 @@
 ### 2026-12-14 14:26 EST | Photography release scope
 - Owner authorized the globe and 32 new photographs together. Kept the separate Overview logo styling on the preview branch. The release uses the existing production Overview stylesheet.
 - The 242-photo preview passed make check, including five site suites and six tests. Recheck the scoped release before merging, then verify GitHub Pages and the public gallery.
+
+### 2026-12-14 14:30 EST | Restore autoplay in compressed Pages output
+- PR #8 deployed as eddb0df. All 77 changed public assets matched local files. Two browser runs showed a closed intro on entry. Pages compressed the HTML to one line, so the first JavaScript line comment consumed the inline opener.
+- Changed only the four comment delimiters in the opener and added a regression check. With JEKYLL_ENV=production the built document occupied one line and make check passed five site suites and six tests. Chromium loaded the compressed page, started the flight, landed, switched between views, opened a photo and verified the 2017 filter and mobile search.
