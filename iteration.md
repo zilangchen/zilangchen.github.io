@@ -545,3 +545,7 @@
 - Compared 243 original paths to 216 existing records. Visually reviewed 28 unmatched files against the gallery. Kept the existing diver and lantern compositions, including the lantern image whose previous source path no longer matched. Retained distinct frames of similar subjects. Added 26 photographs without altering originals or prior records.
 - Added a 2017 redirect and filter, 21 city-level assignments and 10 new GeoNames representatives. Five photographs without GPS remain unlocated. The 52 new derivatives passed decoding and metadata checks and matched both build outputs.
 - Production make check passed five site checks and six tests. Chromium verified the 2017 redirect, Cape Town selection across both views, viewer and mobile Jasper search. The local preview contains 242 photos and 163 assignments across 55 places. No deployment.
+
+### 2026-12-14 14:26 EST | Photography release scope
+- Owner authorized the globe and 32 new photographs together. Kept the separate Overview logo styling on the preview branch. The release uses the existing production Overview stylesheet.
+- The 242-photo preview passed make check, including five site suites and six tests. Recheck the scoped release before merging, then verify GitHub Pages and the public gallery.
