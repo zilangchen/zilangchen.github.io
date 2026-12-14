@@ -92,6 +92,22 @@
       "source": "https://www.geonames.org/1880252/"
     },
     {
+      "id": "geonames-2034691",
+      "name": "Songjianghe area",
+      "country": "CN",
+      "latitude": 42.19,
+      "longitude": 127.48,
+      "source": "https://www.geonames.org/2034691/"
+    },
+    {
+      "id": "geonames-2038180",
+      "name": "Changchun",
+      "country": "CN",
+      "latitude": 43.88,
+      "longitude": 125.32,
+      "source": "https://www.geonames.org/2038180/"
+    },
+    {
       "id": "geonames-2147714",
       "name": "Sydney",
       "country": "AU",
@@ -130,6 +146,22 @@
       "latitude": 38.73,
       "longitude": -9.15,
       "source": "https://www.geonames.org/2267057/"
+    },
+    {
+      "id": "geonames-252920",
+      "name": "Fira area",
+      "country": "GR",
+      "latitude": 36.42,
+      "longitude": 25.43,
+      "source": "https://www.geonames.org/252920/"
+    },
+    {
+      "id": "geonames-257056",
+      "name": "Mykonos",
+      "country": "GR",
+      "latitude": 37.45,
+      "longitude": 25.33,
+      "source": "https://www.geonames.org/257056/"
     },
     {
       "id": "geonames-2618425",
@@ -212,6 +244,14 @@
       "source": "https://www.geonames.org/3135020/"
     },
     {
+      "id": "geonames-3142502",
+      "name": "Ramberg area",
+      "country": "NO",
+      "latitude": 68.09,
+      "longitude": 13.23,
+      "source": "https://www.geonames.org/3142502/"
+    },
+    {
       "id": "geonames-3144987",
       "name": "Narvik area",
       "country": "NO",
@@ -226,6 +266,14 @@
       "latitude": 69.23,
       "longitude": 17.98,
       "source": "https://www.geonames.org/3157549/"
+    },
+    {
+      "id": "geonames-3369157",
+      "name": "Cape Town",
+      "country": "ZA",
+      "latitude": -33.93,
+      "longitude": 18.42,
+      "source": "https://www.geonames.org/3369157/"
     },
     {
       "id": "geonames-3412888",
@@ -308,6 +356,38 @@
       "source": "https://www.geonames.org/5368361/"
     },
     {
+      "id": "geonames-5908473",
+      "name": "Brentwood Bay area",
+      "country": "CA",
+      "latitude": 48.58,
+      "longitude": -123.45,
+      "source": "https://www.geonames.org/5908473/"
+    },
+    {
+      "id": "geonames-5952555",
+      "name": "Field area",
+      "country": "CA",
+      "latitude": 51.4,
+      "longitude": -116.49,
+      "source": "https://www.geonames.org/5952555/"
+    },
+    {
+      "id": "geonames-6048483",
+      "name": "Lake Louise area",
+      "country": "CA",
+      "latitude": 51.43,
+      "longitude": -116.18,
+      "source": "https://www.geonames.org/6048483/"
+    },
+    {
+      "id": "geonames-6087892",
+      "name": "Niagara Falls",
+      "country": "CA",
+      "latitude": 43.1,
+      "longitude": -79.07,
+      "source": "https://www.geonames.org/6087892/"
+    },
+    {
       "id": "geonames-6204696",
       "name": "Queenstown",
       "country": "NZ",
@@ -330,6 +410,22 @@
       "latitude": -20.27,
       "longitude": 148.71,
       "source": "https://www.geonames.org/6354936/"
+    },
+    {
+      "id": "geonames-6354954",
+      "name": "Jasper area",
+      "country": "CA",
+      "latitude": 52.88,
+      "longitude": -118.08,
+      "source": "https://www.geonames.org/6354954/"
+    },
+    {
+      "id": "geonames-726130",
+      "name": "Tvarditsa area",
+      "country": "BG",
+      "latitude": 42.7,
+      "longitude": 25.9,
+      "source": "https://www.geonames.org/726130/"
     },
     {
       "id": "geonames-745044",

@@ -1222,4 +1222,23 @@ end
   assert(File.file?(File.join(ROOT, '_site', asset)), "missing local map dependency: #{asset}")
 end
 assert(photography.include?('/assets/js/photo-map.js') && !home.include?('/assets/js/photo-map.js') && !cv.include?('/assets/lib/leaflet/'), "map dependencies must be scoped to Photography")
+# A GPU is optional. The city selector and globe enhance the existing map and gallery.
+%w[orbit-renderer photo-orbit].each do |script|
+  src = "/assets/js/#{script}.js"
+  assert(photography.include?(src) && (all_public_html - [photography]).none? { |html| html.include?(src) },
+         "globe code must be scoped to Photography")
+  assert(File.size?(File.join(ROOT, '_site', src)), "missing globe module #{script}")
+end
+%w[day.jpg night.jpg water.jpg clouds.jpg sky.jpg galactic.webp planets.jpg spiral.webp opening.webp CREDITS.txt].each do |name|
+  assert(File.size?(File.join(ROOT, '_site/images/orbit', name)), "missing orbit resource #{name}")
+end
+assert(photography.include?('aria-label="Choose a location"') && photography.include?('data-show-globe') &&
+       photography.include?('data-orbit="skip"') && photography.include?('data-orbit="replay"') &&
+       photography.include?('data-orbit="map"'), "globe, alternative map and intro controls must remain available")
+assert(photography.include?('<dialog class="orbit-film"') && photography.include?('method="dialog"') &&
+       photography.include?('/images/orbit/opening.webp') && !home.include?('/images/orbit/opening.webp'),
+       "the fullscreen Photography opener needs an early exit and a page-specific poster")
+assert(photography.include?('id="place-finder"') && photography.include?('aria-label="Search by city or country"') &&
+       photography.match?(/class="atlas-views".*?data-orbit="map".*?data-show-globe/m) &&
+       !photography.include?('Return to globe'), "Photography needs the searchable picker and persistent Map / Globe controls")
 puts "Single-page photography checks passed (#{photo_items.length} photographs, #{locations.length} city/area assignments)."

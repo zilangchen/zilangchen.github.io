@@ -7,21 +7,55 @@ author_profile: false
 photo_map: true
 ---
 <div class="research-project photography-page photo-map-page" data-photo-album>
-  <header class="photo-hero">
+  <header class="photo-hero" id="photo-fallback">
     <p class="research-eyebrow">Photography · Zilang Chen</p>
     <h1>Places &amp; moments.</h1>
   </header>
+  <div class="photo-map-heading orbit-switch photo-visually-hidden" hidden>
+    <h2 id="photo-map-heading">Around the world</h2>
+  </div>
+  {% include photo-orbit.html %}
+  <section class="photo-map-section" aria-labelledby="photo-map-heading" hidden>
+    <div id="photo-map" role="region" aria-label="Approximate city and area locations. Use plus and minus to zoom, or drag to explore."></div>
+  </section>
+  <div class="atlas-controls" hidden>
+    <div class="atlas-browse">
+      <button type="button" data-places aria-label="Choose a location" aria-haspopup="dialog" aria-controls="place-finder">
+        <i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>Places</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      </button>
+      <a href="#photo-collection">Browse<span> photos</span> ↓</a>
+    </div>
+    <div class="atlas-views" role="group" aria-label="Photo view">
+      <button type="button" data-orbit="map" aria-pressed="false" aria-controls="photo-map"><i class="fa-regular fa-map" aria-hidden="true"></i>Map</button>
+      <button type="button" data-show-globe aria-pressed="true" aria-controls="photo-globe"><i class="fa-solid fa-globe" aria-hidden="true"></i>Globe</button>
+    </div>
+    <div class="atlas-zoom">
+      <button type="button" data-orbit="reset" aria-label="Reset globe" title="Reset globe"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>
+      <button type="button" data-orbit="out" aria-label="Zoom out" title="Zoom out">−</button>
+      <button type="button" data-orbit="in" aria-label="Zoom in" title="Zoom in">+</button>
+    </div>
+    <button type="button" data-map-reset hidden><i class="fa-solid fa-crosshairs" aria-hidden="true"></i> Reset map</button>
+  </div>
+  <dialog id="place-finder" class="place-finder" aria-label="Choose a location">
+    <div class="place-search">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" autocomplete="off" autofocus aria-label="Search by city or country" placeholder="Search by city or country">
+      <button type="button" aria-label="Close places">×</button>
+    </div>
+    <div class="place-results"></div>
+    <p class="place-empty" role="status" hidden>No matches. Try a different city or country.</p>
+  </dialog>
+  <div class="orbit-strip" hidden>
+    <div class="orbit-place"><strong></strong><span></span><button type="button" data-orbit="close" aria-label="Clear location">×</button></div>
+    <div class="orbit-prints" role="group" aria-label="Photographs at this location"></div>
+  </div>
+  <p class="photo-map-notice" role="status" hidden></p>
   {% assign albums = site.data.photography.albums %}
   <nav class="photo-filters" aria-label="Filter photographs by year" hidden>
     <button type="button" data-year="all" aria-pressed="true">All years</button>
     {% for album in albums %}<button type="button" data-year="{{ album.year }}" aria-pressed="false">{% if album.year == 'undated' %}Undated{% else %}{{ album.label }}{% endif %}</button>{% endfor %}
   </nav>
-  <section class="photo-map-section" aria-labelledby="photo-map-heading" hidden>
-    <div class="photo-map-heading"><h2 id="photo-map-heading">Around the world</h2><a href="#photo-collection">Browse photographs <span aria-hidden="true">↓</span></a></div>
-    <div id="photo-map" role="region" aria-label="Approximate city and area locations. Use plus and minus to zoom, or drag to explore."></div>
-    <div class="photo-map-bottom"><p>Approximate city and area locations.</p><button type="button" data-map-reset>Show all locations</button></div>
-    <p class="photo-map-notice" role="status" hidden></p>
-  </section>
+  <p class="orbit-note" hidden>Approximate city and area locations from <a href="https://www.geonames.org/">GeoNames</a> · <a href="{{ '/images/orbit/CREDITS.txt' | relative_url }}">Texture credits</a></p>
   <section id="photo-collection" aria-labelledby="photo-collection-title">
     <div class="photo-collection-heading"><div><h2 id="photo-collection-title">The collection</h2><p id="photo-count" role="status" aria-live="polite">{% assign total = 0 %}{% for album in albums %}{% assign total = total | plus: album.photos.size %}{% endfor %}{{ total }} photographs</p></div>
       <div class="photo-location-filters" hidden><button type="button" data-unlocated aria-pressed="false">Without location</button><button type="button" data-clear-place hidden>Clear place selection ×</button></div>

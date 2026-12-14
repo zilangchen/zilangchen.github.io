@@ -1,0 +1,46 @@
+<dialog class="orbit-film" aria-label="Journey from a spiral galaxy to Earth">
+  <form method="dialog">
+    <button type="submit" data-orbit="skip" autofocus>Skip intro <span aria-hidden="true">→</span></button>
+  </form>
+</dialog>
+<script>
+  // Show the opening frame before the gallery is parsed. The native form
+  // and Escape both work even while the textures are still downloading.
+  (function () {
+    const film = document.currentScript.previousElementSibling;
+    if (!film.showModal || location.hash || new URLSearchParams(location.search).has('year') ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches || window.scrollY > 0) return;
+    try { if (sessionStorage.getItem('site-motion') === 'paused') return; } catch (_) {}
+    film.showModal();
+    // Loading the full-size placeholder can otherwise move the document
+    // hundreds of pixels when a browser restores its gallery scroll anchor.
+    document.documentElement.classList.add('orbit-opening');
+    function skipWhileLoading() { if (!film.querySelector('canvas')) film.close(); }
+    film.addEventListener('wheel', skipWhileLoading, {passive:true});
+    const timeout = setTimeout(skipWhileLoading, 5000);
+    film.addEventListener('close', () => {
+      clearTimeout(timeout);
+      film.removeEventListener('wheel', skipWhileLoading);
+      document.documentElement.classList.remove('orbit-opening');
+    }, {once:true});
+  })();
+</script>
+<div class="orbit" hidden data-images="{{ '/images/orbit/' | relative_url }}" role="region" aria-label="Photographs around the world">
+  <div class="orbit-scene" id="photo-globe">
+    <canvas class="orbit-earth" title="Drag to rotate" tabindex="0" role="group" aria-label="Photo globe. Drag or use arrow keys to rotate. Use plus and minus to zoom. Press Enter to find a city."></canvas>
+    <div class="orbit-shade"></div>
+    <div class="orbit-pins"></div>
+    <div class="orbit-heading">
+      <div class="orbit-title" aria-hidden="true">Places &amp; moments.</div>
+      <button type="button" class="orbit-cover" aria-label="Open featured photograph"><img alt=""></button>
+      <div class="orbit-caption">
+        <button type="button" data-orbit="locate"><strong></strong><time></time></button>
+        <button type="button" data-orbit="prev" aria-label="Previous featured photograph">←</button>
+        <button type="button" data-orbit="next" aria-label="Next featured photograph">→</button>
+      </div>
+    </div>
+    <div class="orbit-actions">
+      <button type="button" data-orbit="replay" aria-label="Replay the journey" title="Replay the journey"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Replay</button>
+    </div>
+  </div>
+</div>
