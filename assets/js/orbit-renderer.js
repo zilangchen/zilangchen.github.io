@@ -11,7 +11,7 @@
     precision highp float;
     uniform sampler2D day, night, clouds, water, sky, planets, spiral;
     uniform vec2 size, center, angles, aim;
-    uniform float radius, seconds, flight, darkMode, distanceToEarth, inFlight;
+    uniform float radius, seconds, flight, darkMode, skyCrop, distanceToEarth, inFlight;
     const float PI = 3.14159265;
     mat2 rotate(float a) {
       float s = sin(a), c = cos(a);
@@ -104,7 +104,14 @@
       float z = exp(-t*(.14+t*(.09+t*.078)));
       vec2 q = vec2(.141,.012) + plane*z*.74;
       vec2 uv = q*vec2(.5,-.5)+.5;
-      vec3 dust = texture2D(spiral,uv,-.36).rgb;
+      vec3 dust = texture2D(spiral,uv,-.56).rgb;
+      // Resolve filaments while close to the disc instead of magnifying
+      // individual bright texels until they look like out-of-focus stars.
+      float dive=smoothstep(1.32,2.6,t);
+      vec2 wisps=vec2(.574,.39)+rotate(-.62)*plane*(.41+z*.63);
+      vec3 fine=texture2D(spiral,wisps,-.32).rgb;
+      vec3 broad=texture2D(spiral,wisps,3.2).rgb;
+      dust=max(vec3(0.),dust*(1.-.28*dive)+dive*(fine*.83-broad*.5));
       vec3 blue = texture2D(spiral,vec2(.22,.56) + rotate(.78)*plane*z*1.25).bgr;
       vec3 veil = texture2D(spiral,vec2(.62,.36) + rotate(-.53)*ray*(.44*z+.28)).rgb;
       vec3 centerGlow = vec3(1.,.61,.72)*.33*exp(-length(q)*12.);
@@ -115,7 +122,8 @@
       float approach=smoothstep(1.35,2.63,t);
       float cloud=texture2D(spiral,vec2(.34,.54)+rotate(-.45)*plane*(.34+.28*z)).b;
       field*=mix(1.,.34+.79*cloud,approach);
-      return field * (1.-smoothstep(1.89,3.58,t));
+      field=field*(.87+.13*smoothstep(.02,.28,length(q)));
+      return field * (1.-smoothstep(1.94,3.54,t));
     }
 
     vec3 sunlight(vec2 delta, float scale, float t) {
@@ -142,9 +150,15 @@
       vec2 look=rotate(.21 + .53*a)*p;
       vec3 ray=normalize(vec3(look,.86+.42*a));
       vec2 starUV=coordinates(ray) + vec2(.013-.057*a,.07-.109*a);
-      vec3 stars=texture2D(sky,starUV).rgb;
+      // Use the original angular resolution over the camera's field of
+      // view. The small panorama uses the same direction without cropping.
+      vec2 atlas=(starUV-.5)*(1.+skyCrop)+.5;
+      float edge=max(abs(atlas.x-.5),abs(atlas.y-.5));
+      vec3 stars=texture2D(sky,atlas,-.43).rgb*(1.-smoothstep(.455,.5,edge));
       vec3 bg=vec3(.009,.012,.033)+vec3(.021,.026,.068)*exp(-2.*dot(p,p));
-      bg += stars*mix(vec3(1.29,1.39,1.84),vec3(.55,.64,.94),smoothstep(4.2,6.25,t));
+      float exposure=smoothstep(1.3,3.3,t)*(1.-smoothstep(4.15,6.,t));
+      vec3 starLight=stars*(1.+exposure*.5);
+      bg += starLight*mix(vec3(1.28,1.36,1.69),vec3(.55,.64,.94),smoothstep(4.2,6.25,t));
       if (t<3.6) bg+=nebula(p,t);
 
       // The sun starts as a diffraction point. Resolve the solar disc, then
@@ -205,15 +219,16 @@
     }
   `;
 
-  // A volume of stars in front of the disc. Each sprite has its own depth,
-  // angular velocity and exposure trail. No screen-space wipes or loop resets.
+  // Stars have individual depths, temperatures and apparent magnitudes.
+  // Integrate over a short shutter interval in physical pixels. This avoids
+  // fixed-length dashes and keeps the faintest points stable as they drift.
   const starVertex = `
     attribute vec4 seed;
     uniform vec2 size, aim;
     uniform float flight;
     varying vec2 trail;
     varying vec3 tint;
-    varying float span;
+    varying float span, flare;
     void main() {
       float t=flight;
       float travel=.08*t+.097*t*t+.028*t*t*t;
@@ -224,28 +239,40 @@
       float unit=min(size.y,size.x*1.27);
       vec2 screen=(projected+aim)*unit;
       gl_Position=vec4(screen*2./size,0.,1.);
-      float k=seed.w;
-      float speed=smoothstep(.32,2.31,t)*(1.-smoothstep(2.4,3.17,t));
-      trail=projected*speed*min(25.,3.3/max(.06,z));
-      float weight=pow(k,10.);
-      float alpha=(.17+.67*k)*smoothstep(.08,.39,z)*(1.-smoothstep(2.4,3.12,t));
-      float wide=.51+1.17*weight;
-      span=min(64.,8.*wide+length(trail)*2.);
+      vec2 velocity=projected*((.08+.194*t+.084*t*t)/max(.06,z))
+                     +vec2(-projected.y,projected.x)*(.12+.062*t);
+      float speed=length(velocity);
+      trail=velocity*unit*.0029/max(1.,speed*unit*.0029/14.);
+      float magnitude=pow(seed.w,6.);
+      flare=pow(seed.w,95.);
+      float flux=(.078+.61*magnitude+1.39*flare)*smoothstep(.12,.53,z);
+      flux*=1.-smoothstep(2.36,3.12,t);
+      float warmth=fract(seed.z*321.);
+      vec3 color=mix(vec3(.63,.78,1.),vec3(.97,.97,1.),smoothstep(.08,.72,warmth));
+      color=mix(color,vec3(1.,.78,.53),smoothstep(.76,1.,warmth));
+      tint=color*flux/(1.+length(trail)*.38);
+      span=ceil(5.+23.*flare+length(trail)*2.);
       gl_PointSize=span;
-      tint=mix(vec3(.61,.78,1.),vec3(1.,.83,.75),fract(seed.z*321.)) * alpha * (1.+weight);
-      tint/=1.+length(trail)*.17;
     }
   `;
   const starFragment = `
     precision mediump float;
     varying vec2 trail;
     varying vec3 tint;
-    varying float span;
+    varying float span, flare;
     void main() {
       vec2 p=(gl_PointCoord-.5)*vec2(1.,-1.)*span;
-      vec2 delta=p-trail*clamp(dot(p,trail)/max(.001,dot(trail,trail)),-1.,1.);
-      float r=length(delta);
-      float lum=exp(-r*r*2.)+.16*exp(-r*.8);
+      float phase=dot(p,trail)/max(.0001,dot(trail,trail));
+      vec2 d=p-trail*clamp(phase,-1.,1.);
+      float r2=dot(d,d);
+      float lum=exp(-r2*(2.27-1.20*flare))+.075*exp(-r2*.62);
+      lum*=1.-.45*smoothstep(.18,1.2,abs(phase))*smoothstep(.25,2.,length(trail));
+      // Only a few brilliant stars resolve a diffraction pattern.
+      if (flare>.15) {
+        vec2 axis=abs(p);
+        float spikes=exp(-min(axis.x,axis.y)*3.3-length(p)*.33);
+        lum+=flare*(.19*spikes+.072*exp(-.47*length(p)));
+      }
       gl_FragColor=vec4(tint*lum,0.);
     }
   `;
@@ -253,7 +280,7 @@
   function makeStars(gl) {
     const link=program(gl,starVertex,starFragment);
     const buffer=gl.createBuffer();
-    const count=22000, data=new Float32Array(count*4);
+    const count=54000, data=new Float32Array(count*4);
     let state=684;
     function random() {
       state=(Math.imul(1664525,state)+1013904223)>>>0;
@@ -307,20 +334,26 @@
     // A context lost while the page is first composited can report a zero
     // texture limit, even on a device capable of displaying all the maps.
     const names = ['sky','day','clouds','water','night','planets','spiral'];
-    const textures = await Promise.all(names.map(async name => {
+    async function texture(file) {
       const image = new Image();
-      image.src = directory + name + (name==='spiral' ? '.webp' : '.jpg');
+      image.src = directory + file;
       await image.decode();
       return image;
+    }
+    const textures = await Promise.all(names.map(name => {
+      if (name==='sky') return texture('galactic.webp').catch(()=>texture('sky.jpg'));
+      return texture(name + (name==='spiral' ? '.webp' : '.jpg'));
     }));
     const gl = canvas.getContext('webgl', {alpha:true, premultipliedAlpha:false, antialias:false, depth:false, powerPreference:'low-power'});
     if (!gl) throw Error('WebGL unavailable');
     const limit=gl.getParameter(gl.MAX_TEXTURE_SIZE);
     if (gl.isContextLost()) throw Error('Graphics context lost');
+    if (textures[0].width>limit) textures[0]=await texture('sky.jpg');
     if (textures.some(image=>Math.max(image.width,image.height)>limit)) throw Error('Insufficient texture size');
     const shader = program(gl,vertex,fragment);
     const stars = makeStars(gl);
     gl.useProgram(shader);
+    gl.uniform1f(gl.getUniformLocation(shader,'skyCrop'),textures[0].width===4096 ? 1 : 0);
     const uniforms = {};
     for (const key of ['size','center','angles','radius','seconds','flight','darkMode','inFlight','distanceToEarth','aim']) {
       uniforms[key] = gl.getUniformLocation(shader, key);
@@ -334,7 +367,7 @@
       gl.activeTexture(gl.TEXTURE0+i);
       gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,image);
-      if (names[i]==='spiral') gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      if (names[i]==='spiral'||names[i]==='sky') gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
       gl.generateMipmap(gl.TEXTURE_2D);
@@ -343,9 +376,9 @@
 
     return function render(frame) {
       const {width,height,x,y,r,lon,lat,time,t} = frame;
-      // Reserve Retina detail for the interactive globe. Limit fullscreen
-      // fill rate while the camera and the star field move together.
-      const pixels = frame.distance ? 1280000 : 1450000;
+      // Render fine highlights near the display resolution, with a
+      // bounded framebuffer on large monitors and high-density phones.
+      const pixels = frame.distance ? 3456000 : 2200000;
       const scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(pixels / (width * height)));
       const w = Math.round(width * scale), h = Math.round(height * scale);
       if (canvas.width !== w || canvas.height !== h) {

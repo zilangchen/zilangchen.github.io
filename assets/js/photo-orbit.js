@@ -20,9 +20,9 @@
   // Keep the actual anchors fixed. Choose evenly separated contact prints,
   // then route short leaders to unoccupied space around each anchor.
   function arrange(groups, f, compact) {
-    const edge = compact ? 29 : 39;
+    const edge = compact ? 32 : 46;
     const left = compact ? edge : f.width*.39 + edge;
-    const top = compact ? 72 : 60;
+    const top = compact ? 80 : 65;
     const bottom = f.height - (compact ? 75+f.width*.174 : 58) - edge;
     const pool = groups.filter(g => g.visible);
     const prints = [];
@@ -38,8 +38,8 @@
       if (prints.some(h => Math.hypot(g.x-h.x, g.y-h.y) < edge*1.5)) continue;
       const angle = g.featured ? g.angle : Math.atan2(g.y-f.y, g.x-f.x);
       for (const turn of [0,.67,-.67,1.34,-1.34,2,-2,3.14]) {
-        const x = g.x + Math.cos(angle+turn)*edge*1.79;
-        const y = g.y + Math.sin(angle+turn)*edge*1.79;
+        const x = g.x + Math.cos(angle+turn)*edge*1.81;
+        const y = g.y + Math.sin(angle+turn)*edge*1.81;
         if (x < left || x > f.width-edge || y < top || y > bottom) continue;
         if (prints.some(h => Math.abs(x-h.px)<edge*2.13 && Math.abs(y-h.py)<edge*1.8)) continue;
         if (groups.some(h => h.visible && Math.abs(x-h.x)<edge && Math.abs(y-h.y)<edge*.84)) continue;
@@ -57,21 +57,22 @@
     link.className = 'orbit-pin';
     const text = group.point.name + ' · ' + group.items.length;
     link.setAttribute('aria-label', text);
-    link.title = text;
+    link.setAttribute('aria-pressed','false');
     const image = document.createElement('img');
     image.alt = '';
     image.src = group.items[0].image.dataset.thumbnail;
-    link.appendChild(image);
+    const leader = document.createElement('span');
+    leader.className = 'orbit-leader';
+    leader.setAttribute('aria-hidden','true');
+    link.append(leader,image);
     link.addEventListener('click', () => select(group));
     return link;
   }
 
-  window.initPhotoOrbit = async function (root, onPlace, onMap, onError) {
+  window.initPhotoOrbit = async function (root, onPlace, onError) {
     const panel = root.querySelector('.orbit');
     const scene = panel.querySelector('.orbit-scene');
     const earth = panel.querySelector('.orbit-earth');
-    const lines = panel.querySelector('.orbit-stars');
-    const ctx = lines.getContext('2d');
     const film = root.querySelector('.orbit-film');
     let paint;
     try {
@@ -81,10 +82,8 @@
       throw error;
     }
     const layers = panel.querySelector('.orbit-pins');
-    const choose = panel.querySelector('select');
-    const strip = panel.querySelector('.orbit-strip');
-    const prints = panel.querySelector('.orbit-prints');
-    const action = name => panel.querySelector('[data-orbit="'+name+'"]');
+    const choose = root.querySelector('[data-places]');
+    const action = name => root.querySelector('[data-orbit="'+name+'"]');
     const cover = panel.querySelector('.orbit-cover');
     const caption = action('locate');
     // A small print sequence from the existing collection. Year filters only
@@ -165,7 +164,6 @@
       const f=frame();
       lastFrame=f;
       paint(f);
-      ctx.clearRect(0,0,width,height);
       panel.classList.toggle('is-close',view.zoom>1.19);
       groups.forEach(g => {
         Object.assign(g,project(g.point,f));
@@ -174,23 +172,33 @@
         g.node.hidden=!g.visible || (!!selected && selected !== g);
       });
       const cards=selected ? [] : arrange(groups,f,compact);
+      // The button never leaves the true projected position. Only its photo
+      // floats outward. Snap both ends to device pixels to avoid soft edges.
+      const scale=window.devicePixelRatio || 1;
+      const snap=n=>Math.round(n*scale)/scale;
       for (const g of groups) {
         const card=cards.includes(g);
         g.featured=card;
-        g.node.classList.toggle('is-print',card);
         if (g.node.hidden) continue;
-        g.node.classList.toggle('is-current',selected===g);
+        const x=snap(g.x), y=snap(g.y);
+        const px=card ? snap(g.px) : x, py=card ? snap(g.py) : y;
+        const node=g.node;
+        node.classList.toggle('is-print',card);
+        node.classList.toggle('is-current',selected===g);
+        if (node.getAttribute('aria-pressed')!==String(selected===g)) node.setAttribute('aria-pressed',String(selected===g));
+        // The finder exposes every city. Keep tabbing through the hero short.
+        const tabIndex=card || selected===g ? 0 : -1;
+        if (node.tabIndex!==tabIndex) node.tabIndex=tabIndex;
         if (card) {
-          ctx.strokeStyle=f.night?'rgba(255,255,255,.82)':'rgba(94,105,122,.82)';
-          ctx.lineWidth=.9;
-          ctx.beginPath(); ctx.moveTo(g.x,g.y); ctx.lineTo(g.px,g.py); ctx.stroke();
-          ctx.fillStyle='#fff5da';
-          ctx.beginPath(); ctx.arc(g.x,g.y,3,0,2*Math.PI); ctx.fill();
+          // Keep the leader and the thumbnail in the same composited layer.
+          node.style.setProperty('--angle',Math.atan2(py-y,px-x)+'rad');
+          node.style.setProperty('--length',Math.hypot(px-x,py-y)+'px');
         }
-        const x=card ? g.px : g.x, y=card ? g.py : g.y;
-        g.node.classList.toggle('near-right',x>width-85);
-        g.node.classList.toggle('near-left',x<85);
-        g.node.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%)';
+        node.style.setProperty('--dx',px-x+'px');
+        node.style.setProperty('--dy',py-y+'px');
+        node.style.setProperty('--tip-x',clamp(px,94,width-94)-x+'px');
+        node.style.setProperty('--tip-y',py-y+(card ? (compact ? 27 : 36) : 15)+'px');
+        node.style.transform='translate('+(x-12)+'px,'+(y-12)+'px)';
       }
     }
     function queue() {
@@ -251,6 +259,7 @@
       film.classList.remove('landing');
       panel.classList.remove('arriving','landed');
       earth.tabIndex=-1;
+      earth.removeAttribute("title");
       film.append(earth);
       film.classList.add('running');
       t=previous=0;
@@ -267,6 +276,7 @@
       if (film.open) film.close();
       scene.prepend(earth);
       earth.tabIndex=0;
+      earth.title="Drag to rotate";
       presentation();
       panel.classList.remove('arriving');
       panel.classList.toggle('landed',landed && !paused());
@@ -286,23 +296,8 @@
     }
     function show(group) {
       selected=group;
-      choose.value=group ? group.point.id : '';
-      strip.hidden=!group;
       panel.classList.toggle('has-place',!!group);
-      prints.replaceChildren();
-      if (!group) { feature(edition[0]); return; }
-      feature(group.items.find(item=>item===featured) || group.items[0]);
-      strip.querySelector('strong').textContent=group.point.name;
-      strip.querySelector('span').textContent=group.items.length + (group.items.length===1?' photograph':' photographs');
-      group.items.forEach((photo,i) => {
-        const btn=document.createElement('button'), img=document.createElement('img');
-        btn.type='button'; img.src=photo.image.dataset.thumbnail; img.alt=photo.image.alt;
-        btn.style.setProperty('--order',i);
-        btn.appendChild(img);
-        btn.addEventListener('click',() => { btn.focus({preventScroll:true}); photo.link.click(); });
-        prints.appendChild(btn);
-      });
-      prints.scrollLeft=0;
+      feature(group ? group.items.find(item=>item===featured) || group.items[0] : edition[0]);
     }
     function select(group) {
       if (t<duration) finish();
@@ -310,14 +305,13 @@
       onPlace(group ? group.items : null);
       if (group) {
         move({lon:group.point.longitude*rad,lat:group.point.latitude*rad,zoom:1.05},.85);
-        action('close').focus({preventScroll:true});
+        if (document.activeElement?.matches(':focus-visible')) action('close').focus({preventScroll:true});
       } else move(home,.72);
     }
-    function update(items) {
+    function update(items,placeId) {
       if (groups.length) { interrupt(); tween=null; view={...home}; }
       const picks=sequence.map(id=>items.find(item=>item.id===id)).filter(Boolean);
       edition=picks.length>1 ? picks : items.slice().sort((a,b)=>b.image.width-a.image.width);
-      show(null);
       const entries=new Map();
       for (const item of items) {
         const point=item.point;
@@ -326,14 +320,15 @@
       }
       groups=Array.from(entries.values()).sort((a,b)=>a.point.name.localeCompare(b.point.name,'en'));
       layers.replaceChildren();
-      choose.replaceChildren(new Option('All places',''));
       for (const g of groups) {
         g.node=pin(g,select);
         g.node.hidden=true;
         layers.appendChild(g.node);
-        choose.add(new Option(g.point.name+' ('+g.items.length+')',g.point.id));
       }
-      if (edition.length && edition[0].id!==sequence[0]) {
+      show(groups.find(g=>g.point.id===placeId) || null);
+      if (selected) {
+        view={lon:selected.point.longitude*rad,lat:selected.point.latitude*rad,zoom:1.05};
+      } else if (edition.length && edition[0].id!==sequence[0]) {
         const p=edition[0].point;
         view={lon:p.longitude*rad,lat:p.latitude*rad,zoom:1};
       }
@@ -347,10 +342,6 @@
       width=scene.clientWidth; height=scene.clientHeight;
       if (!width || !height) return;
       compact=width<645;
-      const dpr=Math.min(devicePixelRatio,2);
-      lines.width=Math.round(width*dpr);
-      lines.height=Math.round(height*dpr);
-      ctx.setTransform(dpr,0,0,dpr,0,0);
       queue();
     }
     function manual() {
@@ -406,7 +397,9 @@
     },{passive:false});
     earth.addEventListener('keydown',e=>{
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (t<duration) return;
       const commands={
+        Enter:()=>choose.click(),
         ArrowLeft:()=>rotate(-12*rad,0),ArrowRight:()=>rotate(12*rad,0),
         ArrowUp:()=>rotate(0,10*rad),ArrowDown:()=>rotate(0,-10*rad),
         '+':()=>zoom(1.25),'=':()=>zoom(1.25),'-':()=>zoom(.8),Home:()=>select(null)
@@ -418,14 +411,11 @@
       if (t<duration) finish();
       else if (selected) { select(null); choose.focus({preventScroll:true}); }
     });
-    layers.addEventListener('pointerover',()=>{ hover=true; });
-    layers.addEventListener('pointerout',()=>{ hover=false; });
-    choose.addEventListener('change',()=>select(groups.find(g=>g.point.id===choose.value)));
-    action('close').onclick=()=>{select(null);choose.focus({preventScroll:true});};
+    layers.addEventListener('pointerenter',()=>{ hover=true; });
+    layers.addEventListener('pointerleave',()=>{ hover=false; });
     action('in').onclick=()=>zoom(1.25);
     action('out').onclick=()=>zoom(.8);
     action('reset').onclick=()=>select(null);
-    action('map').onclick=()=>{ select(null); onMap(); };
     action('replay').onclick=()=>{
       show(null); onPlace(null); tween=null; view={...home};
       start();
@@ -461,7 +451,7 @@
     new IntersectionObserver(([entry])=>{screen=entry.isIntersecting;previous=0;queue();}).observe(panel);
     earth.addEventListener('webglcontextlost',()=>{lost=true; interrupt(); onError(Error('Graphics context lost'));});
     presentation();
-    return {update, clear:()=>{show(null);queue();}, activate:active=>{
+    return {update, locate:id=>select(groups.find(g=>g.point.id===id) || null), activate:active=>{
       panel.hidden=!active;
       if (active) size();
       if (active && film.open && t===duration && !location.hash) {

@@ -1229,7 +1229,7 @@ assert(photography.include?('/assets/js/photo-map.js') && !home.include?('/asset
          "globe code must be scoped to Photography")
   assert(File.size?(File.join(ROOT, '_site', src)), "missing globe module #{script}")
 end
-%w[day.jpg night.jpg water.jpg clouds.jpg sky.jpg planets.jpg spiral.webp opening.webp CREDITS.txt].each do |name|
+%w[day.jpg night.jpg water.jpg clouds.jpg sky.jpg galactic.webp planets.jpg spiral.webp opening.webp CREDITS.txt].each do |name|
   assert(File.size?(File.join(ROOT, '_site/images/orbit', name)), "missing orbit resource #{name}")
 end
 assert(photography.include?('aria-label="Choose a location"') && photography.include?('data-show-globe') &&
@@ -1238,4 +1238,7 @@ assert(photography.include?('aria-label="Choose a location"') && photography.inc
 assert(photography.include?('<dialog class="orbit-film"') && photography.include?('method="dialog"') &&
        photography.include?('/images/orbit/opening.webp') && !home.include?('/images/orbit/opening.webp'),
        "the fullscreen Photography opener needs an early exit and a page-specific poster")
+assert(photography.include?('id="place-finder"') && photography.include?('aria-label="Search by city or country"') &&
+       photography.match?(/class="atlas-views".*?data-orbit="map".*?data-show-globe/m) &&
+       !photography.include?('Return to globe'), "Photography needs the searchable picker and persistent Map / Globe controls")
 puts "Single-page photography checks passed (#{photo_items.length} photographs, #{locations.length} city/area assignments)."

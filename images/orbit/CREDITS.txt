@@ -29,3 +29,8 @@ https://www.solarsystemscope.com/textures/download/2k_saturn.jpg
 spiral.webp is an original procedural spiral disc with simulated dust,
 emission and star clusters. opening.webp is the opening frame rendered
 with that material and the Milky Way texture credited above.
+
+galactic.webp is the central 4096 × 2048 region of the 8192 × 4096 Milky
+Way texture by Solar System Scope (INOVE), converted to WebP (CC BY 4.0).
+The 2K panorama remains available for smaller texture limits.
+https://www.solarsystemscope.com/textures/download/8k_stars_milky_way.jpg
