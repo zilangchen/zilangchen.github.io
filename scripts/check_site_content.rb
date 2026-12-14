@@ -1241,4 +1241,7 @@ assert(photography.include?('<dialog class="orbit-film"') && photography.include
 assert(photography.include?('id="place-finder"') && photography.include?('aria-label="Search by city or country"') &&
        photography.match?(/class="atlas-views".*?data-orbit="map".*?data-show-globe/m) &&
        !photography.include?('Return to globe'), "Photography needs the searchable picker and persistent Map / Globe controls")
+opener = photography[/<dialog class="orbit-film".*?<script>(.*?)<\/script>/m, 1]
+assert(opener && opener.include?('film.showModal()') && !opener.include?('//'),
+       "Pages collapses inline scripts to one line, so the Photography opener cannot use line comments")
 puts "Single-page photography checks passed (#{photo_items.length} photographs, #{locations.length} city/area assignments)."

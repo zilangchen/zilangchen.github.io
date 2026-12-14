@@ -4,16 +4,16 @@
   </form>
 </dialog>
 <script>
-  // Show the opening frame before the gallery is parsed. The native form
-  // and Escape both work even while the textures are still downloading.
+  /* Show the opening frame before the gallery is parsed. The native form */
+  /* and Escape both work even while the textures are still downloading. */
   (function () {
     const film = document.currentScript.previousElementSibling;
     if (!film.showModal || location.hash || new URLSearchParams(location.search).has('year') ||
         matchMedia('(prefers-reduced-motion: reduce)').matches || window.scrollY > 0) return;
     try { if (sessionStorage.getItem('site-motion') === 'paused') return; } catch (_) {}
     film.showModal();
-    // Loading the full-size placeholder can otherwise move the document
-    // hundreds of pixels when a browser restores its gallery scroll anchor.
+    /* Loading the full-size placeholder can otherwise move the document */
+    /* hundreds of pixels when a browser restores its gallery scroll anchor. */
     document.documentElement.classList.add('orbit-opening');
     function skipWhileLoading() { if (!film.querySelector('canvas')) film.close(); }
     film.addEventListener('wheel', skipWhileLoading, {passive:true});
