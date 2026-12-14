@@ -1,3 +1,30 @@
+html.orbit-opening { overflow-anchor:none; }
+/* The modal lives in the browser's top layer. Its backdrop must become
+   transparent as Earth comes to rest over its position on the page. */
+.photo-map-page .orbit-film {
+  position:fixed; inset:0; width:100%; height:100%;
+  max-height:none; max-width:none; margin:0; padding:0; border:0;
+  overflow:hidden; background:transparent; color:#fff; touch-action:none;
+  &::backdrop { background:transparent; }
+  // Overscan beyond the first frame keeps the star aligned in both orientations.
+  &:not(.running) {
+    background:#060820 url("../../images/orbit/opening.webp") center center / cover no-repeat;
+    background-size:unquote("min(266.6667dvh, 338.6667vw)") auto;
+  }
+  canvas { display:block; width:100%; height:100%; cursor:pointer; touch-action:none; }
+  form { position:absolute; z-index:1; right:max(16px,3vw); top:max(12px,3vh,env(safe-area-inset-top)); margin:0; }
+  button {
+    display:flex; align-items:center; gap:10px; color:#fff; background:none;
+    border:0; padding:6px 9px; min-height:44px; font-size:14px; letter-spacing:.025em;
+    text-shadow:0 1px 6px #070822,0 0 3px #070822; transition:opacity .25s;
+    span { transition:transform .24s; font-size:18px; }
+    &:hover span { transform:translateX(4px); }
+    &:focus-visible { outline:none; }
+  }
+  &.keyboard button:focus-visible { outline:1px solid currentColor; outline-offset:1px; }
+  &.landing button { opacity:0; }
+}
+@keyframes orbit-prints-in { from { opacity:0; } to { opacity:1; } }
 /* Photographs and the globe share the page's own paper colour. */
 .photo-map-page {
   container-type: inline-size;
@@ -103,11 +130,9 @@
     .orbit-heading, .orbit-tools { transition:opacity .7s; }
     &.in-flight:not(.arriving) {
       .orbit-heading, .orbit-tools { opacity:0; }
-      .orbit-earth { cursor:pointer; }
-      .orbit-actions { top:10px; right:15px; }
-      .orbit-actions button { color:white; text-shadow:0 1px 6px #02040f,0 0 3px #02040f; }
     }
-    &.arriving .orbit-actions button { color:var(--caption); }
+    &.in-flight .orbit-stars, &.in-flight .orbit-pins { visibility:hidden; }
+    &.landed .orbit-stars, &.landed .orbit-pins { animation:orbit-prints-in .56s both; }
     .orbit-strip { border-top:1px solid var(--global-border-color); padding:12px 0 6px; }
     .orbit-place {
       display:flex; align-items:center; gap:12px;

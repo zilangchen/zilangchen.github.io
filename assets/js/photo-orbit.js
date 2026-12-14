@@ -9,7 +9,7 @@
   }
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
   const home = {lon: 34*rad, lat: 41*rad, zoom: 1};
-  const duration = 7.65;
+  const duration = 8.05;
   function project(point, f) {
     const a = point.longitude*rad - f.lon, b = point.latitude*rad;
     const x = Math.cos(b)*Math.sin(a), y = Math.sin(b), z = Math.cos(b)*Math.cos(a);
@@ -66,48 +66,20 @@
     return link;
   }
 
-  // A perspective star field, with projected motion trails during acceleration.
-  const stars = Array.from({length:1250}, () => ({
-    x:Math.random() * 2 - 1, y:Math.random() * 2 - 1, z:Math.random(), k:Math.random()
-  }));
-  function starlight(ctx, f) {
-    const t=f.t, w=f.width, h=f.height;
-    const d = smooth(-.4,3.76,t), v = smooth(.48,1.62,t) * (1 - smooth(1.62,2.62,t));
-    ctx.lineCap='round';
-    for (const s of stars) {
-      const z = 1 - ((s.z + d*1.45)%1);
-      const x=s.x*w*.53/z, y=s.y*h*.6/z;
-      if (Math.abs(x)>w*.51 || Math.abs(y)>h*.51) continue;
-      const k = (.16+s.k*.41) * smooth(1,.82,z) * (1-.52*smooth(3,6,t));
-      ctx.strokeStyle = 'rgba(209,226,255,' + k + ')';
-      ctx.lineWidth = .5 + s.k*1.2;
-      ctx.beginPath();
-      ctx.moveTo(w*.5+x, h*.5+y);
-      ctx.lineTo(w*.5+x*(1+v*.034/z)+.3, h*.5+y*(1+v*.034/z));
-      ctx.stroke();
-    }
-    // Mask near bodies at the same perspective depth used by the flyby shader.
-    const z=smooth(.83,5.82,t), scale=Math.min(1,w/h);
-    const sunX=-.015-.098*z*z, sunY=.009+.125*z*z;
-    ctx.globalCompositeOperation='destination-out';
-    ctx.globalAlpha=smooth(1.38,2.04,t);
-    ctx.fillStyle='white';
-    for (const [depth,dx,dy,r] of [[.403,.064,-.021,.027],[.68,-.085,.024,.043],[.97,.03,-.015,.012]]) {
-      const depthLeft=depth-z;
-      if (depthLeft<=.003) continue;
-      ctx.beginPath();
-      ctx.arc(w*.5+h*(sunX*.35+scale*dx/depthLeft), h*(.5-sunY*.35-scale*dy/depthLeft), h*scale*r/depthLeft+1,0,2*Math.PI);
-      ctx.fill();
-    }
-  }
-
   window.initPhotoOrbit = async function (root, onPlace, onMap, onError) {
     const panel = root.querySelector('.orbit');
     const scene = panel.querySelector('.orbit-scene');
     const earth = panel.querySelector('.orbit-earth');
-    const starsCanvas = panel.querySelector('.orbit-stars');
-    const ctx = starsCanvas.getContext('2d');
-    const paint = await window.createOrbitRenderer(earth, panel.dataset.images);
+    const lines = panel.querySelector('.orbit-stars');
+    const ctx = lines.getContext('2d');
+    const film = root.querySelector('.orbit-film');
+    let paint;
+    try {
+      paint = await window.createOrbitRenderer(earth, panel.dataset.images);
+    } catch (error) {
+      if (film.open) film.close();
+      throw error;
+    }
     const layers = panel.querySelector('.orbit-pins');
     const choose = panel.querySelector('select');
     const strip = panel.querySelector('.orbit-strip');
@@ -150,50 +122,51 @@
     let groups=[], selected=null, time=0, screen=true, previous=0, request=0;
     let width=0, height=0, compact=false, dragging=false, idle=0, hover=false;
     let view={...home}, tween=null, lastFrame, lost=false;
-    let t = duration;
-    function remember() {
-      try { sessionStorage.setItem('orbit-intro','seen'); } catch (_) { /* Optional. */ }
-    }
-    if (!paused() && !location.hash && !location.search && window.scrollY < 80) {
-      try { if (!sessionStorage.getItem('orbit-intro')) t=0; } catch (_) { t=0; }
-    }
-
+    let t=duration, startY=0, preparing=false;
     const nightMode=()=>document.documentElement.dataset.theme==='dark';
     function frame() {
-      // Enter over the night limb, skim the atmosphere and pull back to the atlas.
-      const approach = smooth(3.24,5.32,t);
-      const settle = smooth(5.06,7.14,t);
-      const r = Math.min(width*(compact ? .425 : .249),height*(compact ? .31 : .395));
-      const x = width*(compact ? .50 : .708);
-      const y = compact ? (height-35-width*.174)*.5 : height*.45;
-      const orbitRadius = height*(compact ? .88 : 1.12);
-      const flyRadius = orbitRadius * approach*approach;
-      const flyY = height*.49 + flyRadius*.73;
       return {
         width,height,time,t,night:nightMode(),
-        x:width*.5 + settle*(x-width*.5), y:flyY + settle*(y-flyY),
-        r:flyRadius*(1-settle)+r*view.zoom*settle,
-        lon:view.lon - (1-settle)*.75, lat:view.lat*settle
+        x:width*(compact ? .50 : .708),
+        y:compact ? (height-35-width*.174)*.5 : height*.45,
+        r:Math.min(width*(compact ? .425 : .249),height*(compact ? .31 : .395))*view.zoom,
+        lon:view.lon,lat:view.lat
+      };
+    }
+    function flightFrame() {
+      const f=frame();
+      const w=film.clientWidth, h=film.clientHeight, unit=Math.min(h,w*1.27);
+      // Compress the interstellar distance logarithmically. Everything, down
+      // to Earth's first subpixel crescent, uses this same camera distance.
+      const distance=Math.exp(2*(4.25-t)+.86*Math.pow(Math.max(0,3.5-t),2));
+      const enter=smooth(0,3.7,t);
+      const aimX=.103*(1-enter), aimY=.049*(1-enter);
+      const radius=unit*.73 / Math.hypot(1,distance/.057);
+      const x=w*.5 + aimX*unit + radius*.035;
+      const y=h*.5 - aimY*unit + radius*.72;
+      const target=scene.getBoundingClientRect();
+      const settle=smooth(5.86,duration,t);
+      return {
+        ...f,width:w,height:h,distance,aimX,aimY,
+        x:x+(target.left+f.x-x)*settle, y:y+(target.top+f.y-y)*settle,
+        r:radius+(f.r-radius)*settle,
+        lon:f.lon - 1.14*(1-smooth(3.65,7.92,t)),
+        lat:f.lat - .98*(1-smooth(4.11,7.74,t))
       };
     }
     function draw() {
       if (panel.hidden || !width || !height || lost) return;
-      const f = frame();
-      panel.classList.toggle('arriving',t>6.53 && t<duration);
+      if (t<duration) {
+        panel.classList.toggle('arriving',t>6.36);
+        film.classList.toggle('landing',t>6.14);
+        paint(flightFrame());
+        return;
+      }
+      const f=frame();
       lastFrame=f;
       paint(f);
       ctx.clearRect(0,0,width,height);
-      if (t<2.92) {
-        ctx.save();
-        ctx.globalAlpha=smooth(.15,.98,t)*(1-smooth(1.91,2.92,t));
-        starlight(ctx,f);
-        ctx.restore();
-      }
       panel.classList.toggle('is-close',view.zoom>1.19);
-      if (t<6.7) return;
-      const progress=smooth(6.7,7.48,t);
-      layers.style.opacity=progress;
-      ctx.globalAlpha=progress;
       groups.forEach(g => {
         Object.assign(g,project(g.point,f));
         g.visible = g.front>.07 && g.x>(compact ? 10 : width*.39) && g.x<width-8 &&
@@ -217,13 +190,11 @@
         const x=card ? g.px : g.x, y=card ? g.py : g.y;
         g.node.classList.toggle('near-right',x>width-85);
         g.node.classList.toggle('near-left',x<85);
-        const scale=t<duration ? smooth(6.6+g.front*.38,7.24+g.front*.38,t) : 1;
-        g.node.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%) scale('+scale+')';
+        g.node.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%)';
       }
-      ctx.globalAlpha=1;
     }
     function queue() {
-      if (panel.hidden || document.hidden || !screen || lost) return;
+      if (panel.hidden || document.hidden || (!screen && t===duration) || lost) return;
       // With motion disabled there is no ongoing animation loop. Commit the
       // requested camera state in the same event as the gallery filter.
       if (paused()) {
@@ -235,14 +206,24 @@
     }
     function tick(now) {
       request=0;
-      if (lost || panel.hidden || document.hidden || !screen) { previous=0; return; }
+      if (lost || panel.hidden || document.hidden || (!screen && t===duration)) { previous=0; return; }
       // Idle clouds and rotation do not need the monitor's full refresh rate.
       if (previous && !dragging && !tween && t===duration && !paused() && now-previous<32) { queue(); return; }
-      const dt=previous ? Math.min(.25,(now-previous)/1000) : 0;
+      // A first paint or window resize can block the GPU. Do not skip
+      // a planet on the first frame after a long stall.
+      // Let the first frame reach the compositor before starting the clock.
+      if (preparing) {
+        preparing=false;
+        previous=0;
+        queue();
+        return;
+      }
+      const maxStep=t<.3 ? .033 : t<duration ? .06 : .25;
+      const dt=previous ? Math.min(maxStep,(now-previous)/1000) : 0;
       previous=now;
       if (t<duration) {
         t=Math.min(duration,t+dt);
-        if (t===duration) finish();
+        if (t===duration) { finish(true); return; }
       } else if (tween) {
         tween.elapsed+=dt;
         const u=smooth(0,tween.length,tween.elapsed);
@@ -258,16 +239,43 @@
     function presentation() {
       const playing=t<duration;
       panel.classList.toggle('in-flight', playing);
-      action('skip').hidden=!playing;
-      action('replay').hidden=playing || paused();
-      for (const node of panel.querySelectorAll('.orbit-tools, .orbit-heading, .orbit-pins')) node.inert=playing;
-      if (playing) layers.style.opacity=0;
+      action('replay').hidden=playing || paused() || !film.showModal;
     }
-    function finish() {
-      const focus=action('skip')===document.activeElement;
-      t=duration; remember(); presentation(); idle=time+2.5;
-      if (focus) earth.focus({preventScroll:true});
+    function start() {
+      if (paused() || lost || panel.hidden || !film.showModal || document.querySelector('dialog[open]:not(.orbit-film)')) {
+        if (film.open) film.close();
+        return;
+      }
+      startY=window.scrollY;
+      if (!film.open) film.showModal();
+      film.classList.remove('landing');
+      panel.classList.remove('arriving','landed');
+      earth.tabIndex=-1;
+      film.append(earth);
+      film.classList.add('running');
+      t=previous=0;
+      preparing=true;
+      presentation();
+      draw();
       queue();
+    }
+    function finish(landed=false) {
+      const focus=film.contains(document.activeElement) && film.classList.contains('keyboard');
+      film.classList.remove('keyboard');
+      t=duration;
+      preparing=false;
+      if (film.open) film.close();
+      scene.prepend(earth);
+      earth.tabIndex=0;
+      presentation();
+      panel.classList.remove('arriving');
+      panel.classList.toggle('landed',landed && !paused());
+      idle=time+2.5;
+      if (focus && !lost && !panel.hidden) earth.focus({preventScroll:true});
+      // Resize, reproject and paint synchronously, before the modal is removed
+      // from the composited frame. The globe under the pointer stays put.
+      size();
+      if (!paused()) draw();
     }
     function move(target, length) {
       const end={...target,lon:view.lon+wrap(target.lon-view.lon)};
@@ -340,8 +348,8 @@
       if (!width || !height) return;
       compact=width<645;
       const dpr=Math.min(devicePixelRatio,2);
-      starsCanvas.width=Math.round(width*dpr);
-      starsCanvas.height=Math.round(height*dpr);
+      lines.width=Math.round(width*dpr);
+      lines.height=Math.round(height*dpr);
       ctx.setTransform(dpr,0,0,dpr,0,0);
       queue();
     }
@@ -370,8 +378,7 @@
       return Math.hypot(a.x-b.x,a.y-b.y);
     };
     earth.addEventListener('pointerdown',e=>{
-      if (e.button!==0) return;
-      if (t<duration) finish();
+      if (e.button!==0 || t<duration) return;
       pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
       earth.setPointerCapture(e.pointerId);
       dragging=true;
@@ -389,7 +396,7 @@
     });
     earth.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId); dragging=!!pointers.size;});
     earth.addEventListener('wheel',e=>{
-      if (t<duration) { finish(); return; }
+      if (t<duration) return;
       if (!lastFrame || e.ctrlKey) return;
       if (Math.hypot(e.offsetX-lastFrame.x,e.offsetY-lastFrame.y)>lastFrame.r) return;
       const scale=e.deltaMode===1 ? 15 : 1;
@@ -419,13 +426,28 @@
     action('out').onclick=()=>zoom(.8);
     action('reset').onclick=()=>select(null);
     action('map').onclick=()=>{ select(null); onMap(); };
-    action('skip').onclick=finish;
     action('replay').onclick=()=>{
-      show(null); onPlace(null); tween=null; view={...home}; t=0; previous=0;
-      presentation(); action('skip').focus({preventScroll:true}); queue();
+      show(null); onPlace(null); tween=null; view={...home};
+      start();
     };
     function interrupt() { if (t<duration) finish(); }
-    window.addEventListener('scroll',interrupt,{passive:true});
+    film.addEventListener('keydown',()=>film.classList.add('keyboard'));
+    film.addEventListener('cancel',event=>{ event.preventDefault(); interrupt(); });
+    film.addEventListener('submit',event=>{ event.preventDefault(); interrupt(); });
+    film.addEventListener('close',()=>{ if (!film.open) interrupt(); });
+    film.addEventListener('click',event=>{ if (event.target===earth) interrupt(); });
+    film.addEventListener('wheel',interrupt,{passive:true});
+    // Scroll anchoring may queue a return to y=0 when the loading
+    // placeholder is replaced. Only a change away from the opening
+    // position should end the flight.
+    window.addEventListener('scroll',()=>{
+      if (Math.abs(window.scrollY-startY)>2) interrupt();
+    },{passive:true});
+    window.addEventListener('pagehide',interrupt);
+    window.addEventListener('pageshow',event=>{
+      if (event.persisted && !location.hash && !new URLSearchParams(location.search).has('year') &&
+          window.scrollY===0 && !selected && !panel.hidden) start();
+    });
     document.addEventListener('site-motion-change',()=>{
       if (paused()) {
         interrupt();
@@ -437,12 +459,18 @@
     document.addEventListener('visibilitychange',()=>{ previous=0; queue(); });
     new ResizeObserver(size).observe(scene);
     new IntersectionObserver(([entry])=>{screen=entry.isIntersecting;previous=0;queue();}).observe(panel);
-    earth.addEventListener('webglcontextlost',()=>{lost=true; onError(Error('Graphics context lost'));});
+    earth.addEventListener('webglcontextlost',()=>{lost=true; interrupt(); onError(Error('Graphics context lost'));});
     presentation();
     return {update, clear:()=>{show(null);queue();}, activate:active=>{
       panel.hidden=!active;
       if (active) size();
-      else interrupt();
+      if (active && film.open && t===duration && !location.hash) {
+        if (window.scrollY!==0) window.scrollTo({top:0,behavior:'instant'});
+        start();
+      } else if (!active || t===duration) {
+        interrupt();
+        if (film.open) film.close();
+      }
     }};
   };
 })();

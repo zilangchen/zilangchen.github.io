@@ -17,6 +17,8 @@
 <!-- end custom head snippets -->
 
 {% if page.photo_map %}
+<link rel="preload" as="image" href="{{ '/images/orbit/opening.webp' | relative_url }}" media="(prefers-reduced-motion: no-preference)">
+<link rel="preload" as="image" href="{{ '/images/orbit/spiral.webp' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/lib/leaflet/leaflet.css' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/lib/leaflet-markercluster/MarkerCluster.css' | relative_url }}">
 {% endif %}

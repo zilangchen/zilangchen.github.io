@@ -1229,10 +1229,13 @@ assert(photography.include?('/assets/js/photo-map.js') && !home.include?('/asset
          "globe code must be scoped to Photography")
   assert(File.size?(File.join(ROOT, '_site', src)), "missing globe module #{script}")
 end
-%w[day.jpg night.jpg water.jpg clouds.jpg sky.jpg planets.jpg CREDITS.txt].each do |name|
+%w[day.jpg night.jpg water.jpg clouds.jpg sky.jpg planets.jpg spiral.webp opening.webp CREDITS.txt].each do |name|
   assert(File.size?(File.join(ROOT, '_site/images/orbit', name)), "missing orbit resource #{name}")
 end
 assert(photography.include?('aria-label="Choose a location"') && photography.include?('data-show-globe') &&
        photography.include?('data-orbit="skip"') && photography.include?('data-orbit="replay"') &&
        photography.include?('data-orbit="map"'), "globe, alternative map and intro controls must remain available")
+assert(photography.include?('<dialog class="orbit-film"') && photography.include?('method="dialog"') &&
+       photography.include?('/images/orbit/opening.webp') && !home.include?('/images/orbit/opening.webp'),
+       "the fullscreen Photography opener needs an early exit and a page-specific poster")
 puts "Single-page photography checks passed (#{photo_items.length} photographs, #{locations.length} city/area assignments)."
