@@ -540,3 +540,8 @@
 ### 2026-12-14 14:21 EST | Six travel photographs
 - Verified six originals in the private photo library after moving them out of Downloads. Imported six pairs of metadata-free WebP files. Preserved all 210 previous records and city assignments. Added the 2019 filter and redirect, Niagara Falls and Tvarditsa area using GeoNames city representatives.
 - Production make check passed five site checks and six tests. Both build outputs matched all twelve new images. Local Chromium verified the 2019 redirect, Niagara Falls on both views, the viewer and mobile search. The collection now has 216 photographs and 142 assignments across 45 places. Local preview verified before publication.
+
+### 2026-12-14 14:24 EST | Full library comparison and additional photographs
+- Compared 243 original paths to 216 existing records. Visually reviewed 28 unmatched files against the gallery. Kept the existing diver and lantern compositions, including the lantern image whose previous source path no longer matched. Retained distinct frames of similar subjects. Added 26 photographs without altering originals or prior records.
+- Added a 2017 redirect and filter, 21 city-level assignments and 10 new GeoNames representatives. Five photographs without GPS remain unlocated. The 52 new derivatives passed decoding and metadata checks and matched both build outputs.
+- Production make check passed five site checks and six tests. Chromium verified the 2017 redirect, Cape Town selection across both views, viewer and mobile Jasper search. The local preview contains 242 photos and 163 assignments across 55 places. No deployment.
