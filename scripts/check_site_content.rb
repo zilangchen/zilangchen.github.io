@@ -1241,6 +1241,12 @@ assert(photography.include?('<dialog class="orbit-film"') && photography.include
 assert(photography.include?('id="place-finder"') && photography.include?('aria-label="Search by city or country"') &&
        photography.match?(/class="atlas-views".*?data-orbit="map".*?data-show-globe/m) &&
        !photography.include?('Return to globe'), "Photography needs the searchable picker and persistent Map / Globe controls")
+assert(photography.include?('data-atlas="/images/atlas/"') && photography.include?('class="map-shelf"'),
+       "Photography should expose its relief layer and mobile place strip")
+%w[daylight twilight].each do |name|
+  layer = File.join(ROOT, '_site/images/atlas', "#{name}.webp")
+  assert(File.size?(layer) && File.binread(layer, 12).end_with?('WEBP'), "missing or invalid relief layer #{name}")
+end
 opener = photography[/<dialog class="orbit-film".*?<script>(.*?)<\/script>/m, 1]
 assert(opener && opener.include?('film.showModal()') && !opener.include?('//'),
        "Pages collapses inline scripts to one line, so the Photography opener cannot use line comments")

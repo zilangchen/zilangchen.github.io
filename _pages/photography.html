@@ -16,7 +16,8 @@ photo_map: true
   </div>
   {% include photo-orbit.html %}
   <section class="photo-map-section" aria-labelledby="photo-map-heading" hidden>
-    <div id="photo-map" role="region" aria-label="Approximate city and area locations. Use plus and minus to zoom, or drag to explore."></div>
+    <div id="photo-map" data-atlas="{{ '/images/atlas/' | relative_url }}" role="region" aria-label="Approximate city and area locations. Use plus and minus to zoom, or drag to explore."></div>
+    <div class="map-shelf" role="group" aria-label="Explore photographs by place"></div>
   </section>
   <div class="atlas-controls" hidden>
     <div class="atlas-browse">
